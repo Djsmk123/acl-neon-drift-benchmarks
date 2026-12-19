@@ -75,7 +75,7 @@ if (HERE / "screenshots").exists():
     shutil.copytree(HERE / "screenshots", DOCS / "screenshots")
 for name in ["PROMPT.md", "README.md", "comparison.csv"]:
     shutil.copyfile(HERE / name, DOCS / name)
-for name in ["contract", "oracle", "reference", "scaffold"]:
+for name in ["contract", "oracle", "reference", "scaffold", "baselines"]:
     shutil.copytree(HERE / name, DOCS / name)
 (DOCS / "proof.json").write_text(json.dumps(proof, indent=1))
 

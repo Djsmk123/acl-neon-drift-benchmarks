@@ -138,6 +138,10 @@ Each probe copied one arm's generated files into a fresh scaffold, applied a sin
 
 The results were identical across all three arms, and every record replayed with a matching receipt. The token probe resubmits real files with a substituted token count. It shows only how the gate treats an overrun. With the 6,500 ceiling, the unmodified prompt-only and ACL v1 candidates are already over budget, so for those two arms the other probes would also fail v2 on tokens. The table gives the first failing check in declaration order.
 
+## Baselines: plain script and OPA/Conftest
+
+The [baselines](baselines/README.md) re-implement v1 and v2 as a 59-line Python script and a 51-line Rego policy. All three implementations reach the same verdict on all 452 decisions: 42 committed records, 10 proof fixtures and 400 randomly malformed proposals. On this benchmark, ACL's verdicts are not a differentiator. What remains specific to ACL is the static checking of contracts, failing safe on missing fields (Rego's v2 rules alone pass a proposal that lacks the fields they test), and the automatic proof that an update only adds rules.
+
 ## What this shows and what it doesn't
 
 - **The generator.** Two fresh samples per arm give no estimate of defect rates, of the value of putting the contract in the prompt, or of token savings. In round 2, seeing the budget coincided with staying under it, mostly through less CSS. All three samples were functionally correct. On the real runs, v1 accepted all three and v2 rejected two on token usage alone, under a budget chosen after the fact. Whether a budget that tight is the right policy is a product decision. The data shows only that the rule rejects real overruns and leaves the functional checks unchanged.
