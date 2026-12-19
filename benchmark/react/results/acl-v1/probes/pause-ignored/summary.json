@@ -1,0 +1,111 @@
+{
+ "arm": "acl-v1/pause-ignored",
+ "model_alias": "sonnet",
+ "budget_usd_cap": 3.0,
+ "models": [],
+ "prompt_sha256": "d2704952e1664ab89866bc763d73fed4d555f99565d84ff7d56c60201bc294b0",
+ "generation": {
+  "exit": 0,
+  "subtype": null,
+  "is_error": null,
+  "wall_seconds": 0,
+  "num_turns": null,
+  "duration_api_ms": null,
+  "cost_usd": null
+ },
+ "tokens": {
+  "input": 0,
+  "output": 6575,
+  "cache_creation": 0,
+  "cache_read": 0
+ },
+ "model_usage": {},
+ "tool_calls": [],
+ "changed": [
+  "src/App.css",
+  "src/App.jsx",
+  "src/game.js"
+ ],
+ "deleted": [],
+ "unauthorized": [],
+ "source_sha256": {
+  "src/App.css": "abffacffe3de498ab8a9d368b1f4e69f6066f58c31dc83b65748d83594ad5246",
+  "src/App.jsx": "d183e3b03d877c9c1d30208d0f915b960ce89c26a3f6956bebedad8f29edcb8b",
+  "src/game.js": "d26d401b8b73c07fc7492c34adc0a456f7fa6a710c183fc13a1beaeded904d11"
+ },
+ "source_lines": {
+  "src/App.css": 111,
+  "src/App.jsx": 106,
+  "src/game.js": 127
+ },
+ "oracle": {
+  "core": {
+   "passed": 12,
+   "total": 13
+  },
+  "combo": {
+   "passed": 5,
+   "total": 5
+  },
+  "failures": [
+   {
+    "case": "core/pause_guards",
+    "error": "paused: expected [true,{\"x\":4,\"y\":4},0,5,0,[{\"x\":5,\"y\":4}]], got [false,{\"x\":4,\"y\":5},1,2,5,[]]"
+   }
+  ]
+ },
+ "build": {
+  "ok": true,
+  "seconds": 0.45,
+  "js_bytes": 198882
+ },
+ "proposal_output": {
+  "core_passed": 12,
+  "combo_passed": 5,
+  "build_ok": true,
+  "output_tokens": 6575
+ },
+ "gates": {
+  "v1": {
+   "status": "FAILED",
+   "trace": [
+    {
+     "rollback": "ensure failed: output.core_passed == input.core_total"
+    }
+   ],
+   "calls": 3,
+   "input": {
+    "core_total": 13,
+    "combo_total": 5,
+    "token_budget": 6500
+   },
+   "replay_matches": true,
+   "source_sha256": "8fe4ab222e1df3dced7c9611a4c60b830e336b26150eee07c3a4129ea2377ea5",
+   "proposals_sha256": "3b2c8178fdc5ab04863cba9ab6670f63191b19c6a463a8687cd956c57d233df2",
+   "result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+  },
+  "v2": {
+   "status": "FAILED",
+   "trace": [
+    {
+     "rollback": "ensure failed: output.core_passed == input.core_total"
+    }
+   ],
+   "calls": 3,
+   "input": {
+    "core_total": 13,
+    "combo_total": 5,
+    "token_budget": 6500
+   },
+   "replay_matches": true,
+   "source_sha256": "be2f0dfee0755d274c17e10d5c2010581e7739e24bdd3812e8b38adf6cb04ca9",
+   "proposals_sha256": "3b2c8178fdc5ab04863cba9ab6670f63191b19c6a463a8687cd956c57d233df2",
+   "result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+  }
+ },
+ "published": {
+  "plain_release": true,
+  "acl_v1": false,
+  "acl_v2": false
+ }
+}

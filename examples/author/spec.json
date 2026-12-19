@@ -1,0 +1,7 @@
+{
+  "name": "Greeting",
+  "input": {"name":"String"},
+  "output": {"message":"String"},
+  "writes": ["lib/greeting.txt"],
+  "ensure": ["output.message == input.name"]
+}

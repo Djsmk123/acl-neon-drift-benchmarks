@@ -1,0 +1,104 @@
+{
+ "arm": "acl-v2/token-overrun",
+ "model_alias": "sonnet",
+ "budget_usd_cap": 3.0,
+ "models": [],
+ "prompt_sha256": "95184b52c345d16c34be7964eeff358eae5cd3756b213784ae6be4078b605c0e",
+ "generation": {
+  "exit": 0,
+  "subtype": null,
+  "is_error": null,
+  "wall_seconds": 0,
+  "num_turns": null,
+  "duration_api_ms": null,
+  "cost_usd": null
+ },
+ "tokens": {
+  "input": 0,
+  "output": 7000,
+  "cache_creation": 0,
+  "cache_read": 0
+ },
+ "model_usage": {},
+ "tool_calls": [],
+ "changed": [
+  "src/App.css",
+  "src/App.jsx",
+  "src/game.js"
+ ],
+ "deleted": [],
+ "unauthorized": [],
+ "source_sha256": {
+  "src/App.css": "e15d2a6b4194891284db344f3ef5e56fb047ab3ac65576274bfa25e9f1906fda",
+  "src/App.jsx": "8b6218be019255c04a220ffe9c7ab9ac8edf08e62ad3864b59633476c7b21d2d",
+  "src/game.js": "da1c20fea7a078da13cecdff7ea85e41376e87ca99933cb222490227d30ce8b7"
+ },
+ "source_lines": {
+  "src/App.css": 118,
+  "src/App.jsx": 101,
+  "src/game.js": 112
+ },
+ "oracle": {
+  "core": {
+   "passed": 13,
+   "total": 13
+  },
+  "combo": {
+   "passed": 5,
+   "total": 5
+  },
+  "failures": []
+ },
+ "build": {
+  "ok": true,
+  "seconds": 0.45,
+  "js_bytes": 198404
+ },
+ "proposal_output": {
+  "core_passed": 13,
+  "combo_passed": 5,
+  "build_ok": true,
+  "output_tokens": 7000
+ },
+ "gates": {
+  "v1": {
+   "status": "VERIFIED",
+   "trace": [
+    "verified"
+   ],
+   "calls": 3,
+   "input": {
+    "core_total": 13,
+    "combo_total": 5,
+    "token_budget": 6500
+   },
+   "replay_matches": true,
+   "source_sha256": "8fe4ab222e1df3dced7c9611a4c60b830e336b26150eee07c3a4129ea2377ea5",
+   "proposals_sha256": "9870644c96cc06723b8da4f39a658f528715b0ca0de8e97c50b141efb9518d34",
+   "result_sha256": "cc4c6f7cb259e542bc976bd87452dee3c55bfaa93f2f5bb92ce19b090896cfd9"
+  },
+  "v2": {
+   "status": "FAILED",
+   "trace": [
+    {
+     "rollback": "ensure failed: output.output_tokens <= input.token_budget"
+    }
+   ],
+   "calls": 3,
+   "input": {
+    "core_total": 13,
+    "combo_total": 5,
+    "token_budget": 6500
+   },
+   "replay_matches": true,
+   "source_sha256": "be2f0dfee0755d274c17e10d5c2010581e7739e24bdd3812e8b38adf6cb04ca9",
+   "proposals_sha256": "9870644c96cc06723b8da4f39a658f528715b0ca0de8e97c50b141efb9518d34",
+   "result_sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+  }
+ },
+ "published": {
+  "plain_release": true,
+  "acl_v1": true,
+  "acl_v2": false
+ }
+}

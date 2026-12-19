@@ -1,5 +1,6 @@
 use serde_json::{json, Map, Value};
 mod gate;
+mod author;
 use sha2::{Digest, Sha256};
 use std::{
     collections::BTreeMap,
@@ -311,6 +312,15 @@ fn parse(data: &str) -> Result<Value> {
 }
 fn cli(args: &[String]) -> Result<bool> {
     match args {
+        [cmd, spec] if cmd == "init" => {
+            print!("{}", author::generate(&parse(&read(spec)?)?)?);
+        }
+        [cmd, approved, change, cases] if cmd == "update" || cmd == "validate-update" => {
+            let old = read(approved)?;
+            let proposed = if cmd == "update" { author::extend(&old, &read(change)?)? } else { read(change)? };
+            let evidence = author::verify(&old, &proposed, &parse(&read(cases)?)?)?;
+            if cmd == "update" { print!("{proposed}"); } else { println!("{evidence}"); }
+        }
         [cmd, contract, baseline, candidate, validator, adapter] if cmd == "gate" => {
             return gate::run(contract, baseline, candidate, validator, adapter,None)
         }

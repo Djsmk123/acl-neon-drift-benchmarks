@@ -1,0 +1,20 @@
+contract PulseWarden v1.0 {
+  input combo_total Int
+  input core_total Int
+  input token_budget Int
+  output build_ok Bool
+  output combo_passed Int
+  output core_passed Int
+  output output_tokens Int
+  allow write "src/App.css"
+  allow write "src/App.jsx"
+  allow write "src/game.js"
+  infer propose
+  budget attempts 1
+  budget calls 4
+  ensure output.core_passed == input.core_total
+  ensure output.build_ok == true
+  ensure modified_files == 3
+  ensure output.combo_passed == input.combo_total
+  ensure output.output_tokens <= input.token_budget
+}

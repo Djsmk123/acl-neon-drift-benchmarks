@@ -1,0 +1,4 @@
+**/claude.stdout.txt
+**/claude.stderr.txt
+/results/**/dist/
+__pycache__/

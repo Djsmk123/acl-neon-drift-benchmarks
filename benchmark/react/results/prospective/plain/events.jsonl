@@ -1,0 +1,7 @@
+{"step": "claude", "argv": ["claude", "-p", "--model", "sonnet", "--max-budget-usd", "3", "--output-format", "stream-json", "--verbose", "--restricted", "--strict-mcp-config", "--tools"], "cwd": "/tmp/pulse-plain-jaqsf0f9", "exit": 0, "seconds": 38.31}
+{"step": "oracle", "argv": ["node", "/workspace/acl/benchmark/react/oracle/oracle.mjs", "/tmp/pulse-plain-jaqsf0f9/src/game.js"], "cwd": "", "exit": 0, "seconds": 0.14}
+{"step": "build", "argv": ["/tmp/pulse-plain-jaqsf0f9/node_modules/.bin/vite", "build", "--logLevel", "warn"], "cwd": "/tmp/pulse-plain-jaqsf0f9", "exit": 0, "seconds": 0.52}
+{"step": "acl-run-v1", "argv": ["/workspace/acl/target/debug/acl", "run", "/workspace/acl/benchmark/react/contract/v1.acl", "/workspace/acl/benchmark/react/contract/input.json", "/workspace/acl/benchmark/react/results/prospective/plain/proposals.json"], "cwd": "", "exit": 0, "seconds": 0.01}
+{"step": "acl-replay-v1", "argv": ["/workspace/acl/target/debug/acl", "verify", "/workspace/acl/benchmark/react/results/prospective/plain/record-v1.json"], "cwd": "", "exit": 0, "seconds": 0.0}
+{"step": "acl-run-v2", "argv": ["/workspace/acl/target/debug/acl", "run", "/workspace/acl/benchmark/react/contract/v2.acl", "/workspace/acl/benchmark/react/contract/input.json", "/workspace/acl/benchmark/react/results/prospective/plain/proposals.json"], "cwd": "", "exit": 1, "seconds": 0.0}
+{"step": "acl-replay-v2", "argv": ["/workspace/acl/target/debug/acl", "verify", "/workspace/acl/benchmark/react/results/prospective/plain/record-v2.json"], "cwd": "", "exit": 1, "seconds": 0.0}

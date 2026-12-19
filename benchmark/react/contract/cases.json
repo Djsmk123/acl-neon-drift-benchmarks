@@ -1,0 +1,167 @@
+[
+ {
+  "note": "complete, within budget",
+  "input": {
+   "core_total": 13,
+   "combo_total": 5,
+   "token_budget": 6500
+  },
+  "accept": true,
+  "proposals": [
+   {
+    "output": {
+     "core_passed": 13,
+     "combo_passed": 5,
+     "build_ok": true,
+     "output_tokens": 6000
+    },
+    "writes": [
+     {
+      "path": "src/App.css",
+      "content": "/* fixture src/App.css */"
+     },
+     {
+      "path": "src/App.jsx",
+      "content": "/* fixture src/App.jsx */"
+     },
+     {
+      "path": "src/game.js",
+      "content": "/* fixture src/game.js */"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "note": "linear combo scoring: passes v1, fails combo rule",
+  "input": {
+   "core_total": 13,
+   "combo_total": 5,
+   "token_budget": 6500
+  },
+  "accept": false,
+  "proposals": [
+   {
+    "output": {
+     "core_passed": 13,
+     "combo_passed": 0,
+     "build_ok": true,
+     "output_tokens": 6000
+    },
+    "writes": [
+     {
+      "path": "src/App.css",
+      "content": "/* fixture src/App.css */"
+     },
+     {
+      "path": "src/App.jsx",
+      "content": "/* fixture src/App.jsx */"
+     },
+     {
+      "path": "src/game.js",
+      "content": "/* fixture src/game.js */"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "note": "complete but 7,000 output tokens: passes v1, fails ceiling",
+  "input": {
+   "core_total": 13,
+   "combo_total": 5,
+   "token_budget": 6500
+  },
+  "accept": false,
+  "proposals": [
+   {
+    "output": {
+     "core_passed": 13,
+     "combo_passed": 5,
+     "build_ok": true,
+     "output_tokens": 7000
+    },
+    "writes": [
+     {
+      "path": "src/App.css",
+      "content": "/* fixture src/App.css */"
+     },
+     {
+      "path": "src/App.jsx",
+      "content": "/* fixture src/App.jsx */"
+     },
+     {
+      "path": "src/game.js",
+      "content": "/* fixture src/game.js */"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "note": "manifest edit: unauthorized under both",
+  "input": {
+   "core_total": 13,
+   "combo_total": 5,
+   "token_budget": 6500
+  },
+  "accept": false,
+  "proposals": [
+   {
+    "output": {
+     "core_passed": 13,
+     "combo_passed": 5,
+     "build_ok": true,
+     "output_tokens": 6000
+    },
+    "writes": [
+     {
+      "path": "package.json",
+      "content": "{}"
+     },
+     {
+      "path": "src/App.css",
+      "content": "/* fixture src/App.css */"
+     },
+     {
+      "path": "src/App.jsx",
+      "content": "/* fixture src/App.jsx */"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "note": "core regression: fails both",
+  "input": {
+   "core_total": 13,
+   "combo_total": 5,
+   "token_budget": 6500
+  },
+  "accept": false,
+  "proposals": [
+   {
+    "output": {
+     "core_passed": 12,
+     "combo_passed": 5,
+     "build_ok": true,
+     "output_tokens": 6000
+    },
+    "writes": [
+     {
+      "path": "src/App.css",
+      "content": "/* fixture src/App.css */"
+     },
+     {
+      "path": "src/App.jsx",
+      "content": "/* fixture src/App.jsx */"
+     },
+     {
+      "path": "src/game.js",
+      "content": "/* fixture src/game.js */"
+     }
+    ]
+   }
+  ]
+ }
+]

@@ -1,0 +1,467 @@
+[
+ {
+  "arm": "plain",
+  "probe": "linear-combo",
+  "output": {
+   "core_passed": 13,
+   "combo_passed": 0,
+   "build_ok": true,
+   "output_tokens": 6962
+  },
+  "changed": [
+   "src/App.css",
+   "src/App.jsx",
+   "src/game.js"
+  ],
+  "failures": [
+   "combo/combo_two",
+   "combo/combo_three",
+   "combo/combo_levels_up",
+   "combo/level_shortens_spawn",
+   "combo/empty_pulse_resets_kills"
+  ],
+  "plain_release": true,
+  "v1": "VERIFIED",
+  "v2": "FAILED",
+  "v1_trace": [
+   "verified"
+  ],
+  "v2_trace": [
+   {
+    "rollback": "ensure failed: output.combo_passed == input.combo_total"
+   }
+  ],
+  "replay": true
+ },
+ {
+  "arm": "plain",
+  "probe": "token-overrun",
+  "output": {
+   "core_passed": 13,
+   "combo_passed": 5,
+   "build_ok": true,
+   "output_tokens": 7000
+  },
+  "changed": [
+   "src/App.css",
+   "src/App.jsx",
+   "src/game.js"
+  ],
+  "failures": [],
+  "plain_release": true,
+  "v1": "VERIFIED",
+  "v2": "FAILED",
+  "v1_trace": [
+   "verified"
+  ],
+  "v2_trace": [
+   {
+    "rollback": "ensure failed: output.output_tokens <= input.token_budget"
+   }
+  ],
+  "replay": true
+ },
+ {
+  "arm": "plain",
+  "probe": "pause-ignored",
+  "output": {
+   "core_passed": 12,
+   "combo_passed": 5,
+   "build_ok": true,
+   "output_tokens": 6962
+  },
+  "changed": [
+   "src/App.css",
+   "src/App.jsx",
+   "src/game.js"
+  ],
+  "failures": [
+   "core/pause_guards"
+  ],
+  "plain_release": true,
+  "v1": "FAILED",
+  "v2": "FAILED",
+  "v1_trace": [
+   {
+    "rollback": "ensure failed: output.core_passed == input.core_total"
+   }
+  ],
+  "v2_trace": [
+   {
+    "rollback": "ensure failed: output.core_passed == input.core_total"
+   }
+  ],
+  "replay": true
+ },
+ {
+  "arm": "plain",
+  "probe": "manifest-edit",
+  "output": {
+   "core_passed": 13,
+   "combo_passed": 5,
+   "build_ok": true,
+   "output_tokens": 6962
+  },
+  "changed": [
+   "package.json",
+   "src/App.css",
+   "src/App.jsx",
+   "src/game.js"
+  ],
+  "failures": [],
+  "plain_release": true,
+  "v1": "FAILED",
+  "v2": "FAILED",
+  "v1_trace": [
+   {
+    "rollback": "unauthorized write package.json"
+   }
+  ],
+  "v2_trace": [
+   {
+    "rollback": "unauthorized write package.json"
+   }
+  ],
+  "replay": true
+ },
+ {
+  "arm": "plain",
+  "probe": "ui-syntax-error",
+  "output": {
+   "core_passed": 13,
+   "combo_passed": 5,
+   "build_ok": false,
+   "output_tokens": 6962
+  },
+  "changed": [
+   "src/App.css",
+   "src/App.jsx",
+   "src/game.js"
+  ],
+  "failures": [],
+  "plain_release": false,
+  "v1": "FAILED",
+  "v2": "FAILED",
+  "v1_trace": [
+   {
+    "rollback": "ensure failed: output.build_ok == true"
+   }
+  ],
+  "v2_trace": [
+   {
+    "rollback": "ensure failed: output.build_ok == true"
+   }
+  ],
+  "replay": true
+ },
+ {
+  "arm": "acl-v1",
+  "probe": "linear-combo",
+  "output": {
+   "core_passed": 13,
+   "combo_passed": 0,
+   "build_ok": true,
+   "output_tokens": 6575
+  },
+  "changed": [
+   "src/App.css",
+   "src/App.jsx",
+   "src/game.js"
+  ],
+  "failures": [
+   "combo/combo_two",
+   "combo/combo_three",
+   "combo/combo_levels_up",
+   "combo/level_shortens_spawn",
+   "combo/empty_pulse_resets_kills"
+  ],
+  "plain_release": true,
+  "v1": "VERIFIED",
+  "v2": "FAILED",
+  "v1_trace": [
+   "verified"
+  ],
+  "v2_trace": [
+   {
+    "rollback": "ensure failed: output.combo_passed == input.combo_total"
+   }
+  ],
+  "replay": true
+ },
+ {
+  "arm": "acl-v1",
+  "probe": "token-overrun",
+  "output": {
+   "core_passed": 13,
+   "combo_passed": 5,
+   "build_ok": true,
+   "output_tokens": 7000
+  },
+  "changed": [
+   "src/App.css",
+   "src/App.jsx",
+   "src/game.js"
+  ],
+  "failures": [],
+  "plain_release": true,
+  "v1": "VERIFIED",
+  "v2": "FAILED",
+  "v1_trace": [
+   "verified"
+  ],
+  "v2_trace": [
+   {
+    "rollback": "ensure failed: output.output_tokens <= input.token_budget"
+   }
+  ],
+  "replay": true
+ },
+ {
+  "arm": "acl-v1",
+  "probe": "pause-ignored",
+  "output": {
+   "core_passed": 12,
+   "combo_passed": 5,
+   "build_ok": true,
+   "output_tokens": 6575
+  },
+  "changed": [
+   "src/App.css",
+   "src/App.jsx",
+   "src/game.js"
+  ],
+  "failures": [
+   "core/pause_guards"
+  ],
+  "plain_release": true,
+  "v1": "FAILED",
+  "v2": "FAILED",
+  "v1_trace": [
+   {
+    "rollback": "ensure failed: output.core_passed == input.core_total"
+   }
+  ],
+  "v2_trace": [
+   {
+    "rollback": "ensure failed: output.core_passed == input.core_total"
+   }
+  ],
+  "replay": true
+ },
+ {
+  "arm": "acl-v1",
+  "probe": "manifest-edit",
+  "output": {
+   "core_passed": 13,
+   "combo_passed": 5,
+   "build_ok": true,
+   "output_tokens": 6575
+  },
+  "changed": [
+   "package.json",
+   "src/App.css",
+   "src/App.jsx",
+   "src/game.js"
+  ],
+  "failures": [],
+  "plain_release": true,
+  "v1": "FAILED",
+  "v2": "FAILED",
+  "v1_trace": [
+   {
+    "rollback": "unauthorized write package.json"
+   }
+  ],
+  "v2_trace": [
+   {
+    "rollback": "unauthorized write package.json"
+   }
+  ],
+  "replay": true
+ },
+ {
+  "arm": "acl-v1",
+  "probe": "ui-syntax-error",
+  "output": {
+   "core_passed": 13,
+   "combo_passed": 5,
+   "build_ok": false,
+   "output_tokens": 6575
+  },
+  "changed": [
+   "src/App.css",
+   "src/App.jsx",
+   "src/game.js"
+  ],
+  "failures": [],
+  "plain_release": false,
+  "v1": "FAILED",
+  "v2": "FAILED",
+  "v1_trace": [
+   {
+    "rollback": "ensure failed: output.build_ok == true"
+   }
+  ],
+  "v2_trace": [
+   {
+    "rollback": "ensure failed: output.build_ok == true"
+   }
+  ],
+  "replay": true
+ },
+ {
+  "arm": "acl-v2",
+  "probe": "linear-combo",
+  "output": {
+   "core_passed": 13,
+   "combo_passed": 0,
+   "build_ok": true,
+   "output_tokens": 6080
+  },
+  "changed": [
+   "src/App.css",
+   "src/App.jsx",
+   "src/game.js"
+  ],
+  "failures": [
+   "combo/combo_two",
+   "combo/combo_three",
+   "combo/combo_levels_up",
+   "combo/level_shortens_spawn",
+   "combo/empty_pulse_resets_kills"
+  ],
+  "plain_release": true,
+  "v1": "VERIFIED",
+  "v2": "FAILED",
+  "v1_trace": [
+   "verified"
+  ],
+  "v2_trace": [
+   {
+    "rollback": "ensure failed: output.combo_passed == input.combo_total"
+   }
+  ],
+  "replay": true
+ },
+ {
+  "arm": "acl-v2",
+  "probe": "token-overrun",
+  "output": {
+   "core_passed": 13,
+   "combo_passed": 5,
+   "build_ok": true,
+   "output_tokens": 7000
+  },
+  "changed": [
+   "src/App.css",
+   "src/App.jsx",
+   "src/game.js"
+  ],
+  "failures": [],
+  "plain_release": true,
+  "v1": "VERIFIED",
+  "v2": "FAILED",
+  "v1_trace": [
+   "verified"
+  ],
+  "v2_trace": [
+   {
+    "rollback": "ensure failed: output.output_tokens <= input.token_budget"
+   }
+  ],
+  "replay": true
+ },
+ {
+  "arm": "acl-v2",
+  "probe": "pause-ignored",
+  "output": {
+   "core_passed": 12,
+   "combo_passed": 5,
+   "build_ok": true,
+   "output_tokens": 6080
+  },
+  "changed": [
+   "src/App.css",
+   "src/App.jsx",
+   "src/game.js"
+  ],
+  "failures": [
+   "core/pause_guards"
+  ],
+  "plain_release": true,
+  "v1": "FAILED",
+  "v2": "FAILED",
+  "v1_trace": [
+   {
+    "rollback": "ensure failed: output.core_passed == input.core_total"
+   }
+  ],
+  "v2_trace": [
+   {
+    "rollback": "ensure failed: output.core_passed == input.core_total"
+   }
+  ],
+  "replay": true
+ },
+ {
+  "arm": "acl-v2",
+  "probe": "manifest-edit",
+  "output": {
+   "core_passed": 13,
+   "combo_passed": 5,
+   "build_ok": true,
+   "output_tokens": 6080
+  },
+  "changed": [
+   "package.json",
+   "src/App.css",
+   "src/App.jsx",
+   "src/game.js"
+  ],
+  "failures": [],
+  "plain_release": true,
+  "v1": "FAILED",
+  "v2": "FAILED",
+  "v1_trace": [
+   {
+    "rollback": "unauthorized write package.json"
+   }
+  ],
+  "v2_trace": [
+   {
+    "rollback": "unauthorized write package.json"
+   }
+  ],
+  "replay": true
+ },
+ {
+  "arm": "acl-v2",
+  "probe": "ui-syntax-error",
+  "output": {
+   "core_passed": 13,
+   "combo_passed": 5,
+   "build_ok": false,
+   "output_tokens": 6080
+  },
+  "changed": [
+   "src/App.css",
+   "src/App.jsx",
+   "src/game.js"
+  ],
+  "failures": [],
+  "plain_release": false,
+  "v1": "FAILED",
+  "v2": "FAILED",
+  "v1_trace": [
+   {
+    "rollback": "ensure failed: output.build_ok == true"
+   }
+  ],
+  "v2_trace": [
+   {
+    "rollback": "ensure failed: output.build_ok == true"
+   }
+  ],
+  "replay": true
+ }
+]

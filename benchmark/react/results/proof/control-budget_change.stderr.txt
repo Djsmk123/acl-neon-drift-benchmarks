@@ -1,0 +1,1 @@
+approved interface, capabilities, budgets, stage and assertions must be preserved

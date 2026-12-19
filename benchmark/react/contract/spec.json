@@ -1,0 +1,7 @@
+{
+  "name": "PulseWarden",
+  "input": {"core_total": "Int", "combo_total": "Int", "token_budget": "Int"},
+  "output": {"core_passed": "Int", "combo_passed": "Int", "build_ok": "Bool", "output_tokens": "Int"},
+  "writes": ["src/App.css", "src/App.jsx", "src/game.js"],
+  "ensure": ["output.core_passed == input.core_total", "output.build_ok == true", "modified_files == 3"]
+}

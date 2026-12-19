@@ -1,0 +1,1 @@
+probe linear-combo of acl-v1: {"append": {"src/game.js": "\n// PROBE: replace combo scoring 5*k*k with linear 5*k after the generated pulse runs.\n{\n  const pulse = WardenGame.prototype.pulse;\n  WardenGame.prototype.pulse = func

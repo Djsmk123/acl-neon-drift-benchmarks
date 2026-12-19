@@ -1,0 +1,4 @@
+[
+  {"input":{"name":"Ada"},"accept":true,"proposals":[{"output":{"message":"Ada"},"writes":[{"path":"lib/greeting.txt","content":"Ada"}]}]},
+  {"input":{"name":"Ada"},"accept":false,"proposals":[{"output":{"message":"Ada"},"writes":[]}]}
+]

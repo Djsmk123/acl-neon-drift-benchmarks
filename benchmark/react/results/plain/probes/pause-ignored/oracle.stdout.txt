@@ -1,0 +1,1 @@
+{"core":{"passed":12,"total":13},"combo":{"passed":5,"total":5},"failures":[{"case":"core/pause_guards","error":"paused: expected [true,{\"x\":4,\"y\":4},0,5,0,[{\"x\":5,\"y\":4}]], got [false,{\"x\":4,\"y\":5},1,2,5,[]]"}]}

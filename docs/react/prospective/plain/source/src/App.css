@@ -1,0 +1,130 @@
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at top, #121233 0%, #05050f 70%);
+  color: #cfe9ff;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+.app {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 12px 12px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.title {
+  margin: 4px 0;
+  font-size: clamp(1.4rem, 6vw, 2.2rem);
+  letter-spacing: 0.25em;
+  color: #6ff;
+  text-shadow: 0 0 8px #0ff, 0 0 24px #08f;
+}
+.hud { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; }
+.stat {
+  background: #0b0b24;
+  border: 1px solid #25f4;
+  border-radius: 8px;
+  padding: 6px 4px;
+  text-align: center;
+  box-shadow: inset 0 0 10px #22f3;
+}
+.stat span { display: block; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.12em; opacity: 0.7; }
+.stat b { font-size: 1.1rem; color: #fff; text-shadow: 0 0 6px #6cf; }
+.energy-bar { width: 100%; height: 6px; background: #112; border-radius: 3px; overflow: hidden; }
+.energy-bar i { display: block; height: 100%; background: linear-gradient(90deg, #0af, #0ff); box-shadow: 0 0 10px #0ff; transition: width 0.15s; }
+
+.board-wrap { position: relative; width: 100%; }
+.board {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 3px;
+  padding: 6px;
+  width: 100%;
+  aspect-ratio: 1;
+  background: #070718;
+  border: 2px solid #0ff8;
+  border-radius: 12px;
+  box-shadow: 0 0 24px #0ff4, inset 0 0 24px #00f3;
+}
+.cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(0.9rem, 4.5vw, 1.6rem);
+  background: #0d0d2b;
+  border: 1px solid #2a2a6a;
+  border-radius: 5px;
+  box-shadow: inset 0 0 6px #44f2;
+}
+.cell.spark {
+  color: #ff4d9a;
+  background: #2a0a1e;
+  border-color: #f49;
+  box-shadow: 0 0 10px #f49, inset 0 0 8px #f498;
+  text-shadow: 0 0 8px #f49;
+}
+.cell.warden {
+  color: #0ff;
+  background: #04282e;
+  border-color: #0ff;
+  box-shadow: 0 0 14px #0ff, inset 0 0 10px #0ff8;
+  text-shadow: 0 0 10px #0ff;
+}
+.cell.pulsed { animation: pulse-fx 0.5s ease-out; }
+@keyframes pulse-fx {
+  0% { background: #fff; box-shadow: 0 0 24px #fff, 0 0 40px #0ff; }
+  100% { }
+}
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #030312d9;
+  border-radius: 12px;
+  text-align: center;
+}
+.overlay h2 { margin: 0; font-size: 2rem; letter-spacing: 0.2em; color: #f49; text-shadow: 0 0 14px #f49; }
+.overlay p { margin: 0; font-size: 1.1rem; }
+
+button {
+  font: inherit;
+  color: #cff;
+  background: #0d0d33;
+  border: 1px solid #0ff8;
+  border-radius: 10px;
+  padding: 10px 14px;
+  min-height: 48px;
+  min-width: 48px;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 0 8px #0ff3;
+}
+button:hover:not(:disabled) { background: #12124a; box-shadow: 0 0 14px #0ff8; }
+button:active:not(:disabled) { transform: scale(0.95); }
+button:disabled { opacity: 0.4; cursor: not-allowed; }
+button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+button.primary { color: #fff; border-color: #ff0; font-size: 1.4rem; box-shadow: 0 0 12px #ff08; }
+
+.controls { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 12px; }
+.dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  grid-template-rows: repeat(2, 56px);
+  gap: 6px;
+  grid-template-areas: '. up .' 'left down right';
+}
+.dpad button { width: 56px; height: 56px; padding: 0; }
+.up { grid-area: up; } .left { grid-area: left; } .down { grid-area: down; } .right { grid-area: right; }
+.actions { display: flex; flex-direction: column; gap: 6px; flex: 1; max-width: 160px; }
+.hint { margin: 0; font-size: 0.75rem; opacity: 0.6; text-align: center; }
+
+@media (min-width: 700px) { .app { max-width: 560px; } }
+@media (prefers-reduced-motion: reduce) { .cell.pulsed { animation: none; } }

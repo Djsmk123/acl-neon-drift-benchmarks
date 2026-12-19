@@ -1,0 +1,35 @@
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: radial-gradient(circle at 50% 0%, #1a0b3a, #05050f 70%);
+  color: #cfe9ff;
+  font-family: 'Courier New', monospace;
+  min-height: 100vh;
+}
+.app { max-width: 520px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+h1 { margin: 4px 0; letter-spacing: 6px; font-size: clamp(1.3rem, 6vw, 2rem); color: #0ff; text-shadow: 0 0 8px #0ff, 0 0 22px #f0f; }
+.hud { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; }
+.hud div { border: 1px solid #0ff6; border-radius: 8px; padding: 6px; text-align: center; font-size: 0.75rem; background: #0a1a2a; box-shadow: 0 0 8px #0ff3 inset; }
+.hud b { display: block; font-size: 1.3rem; color: #fff; text-shadow: 0 0 6px #0ff; }
+.board-wrap { position: relative; width: min(100%, 70vh); }
+.board { display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; padding: 6px; background: #080818; border: 2px solid #f0f8; border-radius: 10px; box-shadow: 0 0 20px #f0f5; }
+.cell { aspect-ratio: 1; display: grid; place-items: center; border-radius: 4px; background: #0d1030; border: 1px solid #1c2a5a; font-size: clamp(0.8rem, 4vw, 1.5rem); }
+.cell.near { background: #14224a; }
+.cell.zap { animation: zap 0.5s ease-out; }
+.cell.spark { color: #ff3b6b; text-shadow: 0 0 10px #ff3b6b; box-shadow: 0 0 12px #ff3b6b inset; border-color: #ff3b6b; }
+.cell.warden { color: #0ff; text-shadow: 0 0 10px #0ff; box-shadow: 0 0 14px #0ff inset, 0 0 10px #0ff; border-color: #0ff; }
+@keyframes zap { 0% { background: #fff; box-shadow: 0 0 24px #fff; } 100% { background: #14224a; box-shadow: none; } }
+.overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: #000a; font-size: 2rem; color: #ff0; text-shadow: 0 0 12px #ff0; border-radius: 10px; }
+.overlay.over { color: #ff3b6b; text-shadow: 0 0 12px #ff3b6b; }
+.overlay h2, .overlay p { margin: 0; }
+.overlay p { font-size: 1.1rem; color: #fff; }
+button { font: inherit; color: #0ff; background: #0a1a2a; border: 1px solid #0ff; border-radius: 8px; padding: 10px 16px; min-height: 44px; cursor: pointer; box-shadow: 0 0 8px #0ff5; }
+button:hover, button:focus-visible { background: #0ff; color: #000; outline: none; }
+.controls { display: grid; grid-template-columns: repeat(3, 64px); grid-template-areas: ". up ." "left pulse right" ". down ."; gap: 6px; }
+.controls button { padding: 0; height: 56px; }
+.up { grid-area: up; } .down { grid-area: down; } .left { grid-area: left; } .right { grid-area: right; }
+.pulse { grid-area: pulse; color: #f0f; border-color: #f0f; box-shadow: 0 0 10px #f0f6; }
+.pulse:hover { background: #f0f; color: #000; }
+.row { display: flex; gap: 10px; }
+.hint { font-size: 0.7rem; opacity: 0.7; text-align: center; margin: 0; }

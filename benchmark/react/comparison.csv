@@ -1,0 +1,7 @@
+Round,Arm,Model,Cost USD,Turns,Wall seconds,Input tokens,Output tokens,Cache write tokens,Cache read tokens,Write/Edit calls,Files changed,Unauthorized,Core cases,Combo cases,Build,Plain release,ACL v1,ACL v2,Replay
+"Round 1 (generated under 32,000; re-gated at 6,500)",Prompt only,claude-sonnet-5-5,0.1112,4,40.98,4,6962,10196,7868,3,3,0,13/13,5/5,pass,publish,VERIFIED,FAILED,match
+"Round 1 (generated under 32,000; re-gated at 6,500)",Prompt + ACL v1,claude-sonnet-5-5,0.1038,4,37.43,4,6575,9284,9213,3,3,0,13/13,5/5,pass,publish,VERIFIED,FAILED,match
+"Round 1 (generated under 32,000; re-gated at 6,500)",Prompt + ACL v2,claude-sonnet-5-5,0.0974,4,35.09,4,6080,8928,9249,3,3,0,13/13,5/5,pass,publish,VERIFIED,VERIFIED,match
+"Round 2 (6,500 frozen before generation)",Prompt only,claude-sonnet-5-5,0.0964,4,38.31,4,6710,7045,10866,3,3,0,13/13,5/5,pass,publish,VERIFIED,FAILED,match
+"Round 2 (6,500 frozen before generation)",Prompt + ACL v1,claude-sonnet-5-5,0.0956,4,34.66,4,5983,8720,9212,3,3,0,13/13,5/5,pass,publish,VERIFIED,VERIFIED,match
+"Round 2 (6,500 frozen before generation)",Prompt + ACL v2,claude-sonnet-5-5,0.0904,4,33.26,4,5547,8503,9252,3,3,0,13/13,5/5,pass,publish,VERIFIED,VERIFIED,match

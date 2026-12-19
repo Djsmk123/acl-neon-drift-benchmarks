@@ -1,0 +1,1 @@
+ensure file["lib/greeting.txt"] == output.message

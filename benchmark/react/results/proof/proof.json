@@ -1,0 +1,69 @@
+{
+ "init": 0,
+ "update": 0,
+ "validate-update": 0,
+ "control:unchanged_contract": {
+  "exit": 2,
+  "error": "expected new postcondition or invariant"
+ },
+ "control:permission_expansion": {
+  "exit": 2,
+  "error": "approved interface, capabilities, budgets, stage and assertions must be preserved"
+ },
+ "control:budget_change": {
+  "exit": 2,
+  "error": "approved interface, capabilities, budgets, stage and assertions must be preserved"
+ },
+ "control:assertion_removed": {
+  "exit": 2,
+  "error": "approved interface, capabilities, budgets, stage and assertions must be preserved"
+ },
+ "evidence": {
+  "added": [
+   [
+    "ensure",
+    "output.combo_passed",
+    "==",
+    "input.combo_total"
+   ],
+   [
+    "ensure",
+    "output.output_tokens",
+    "<=",
+    "input.token_budget"
+   ]
+  ],
+  "approved_sha256": "8fe4ab222e1df3dced7c9611a4c60b830e336b26150eee07c3a4129ea2377ea5",
+  "fixtures": [
+   {
+    "after": "VERIFIED",
+    "before": "VERIFIED",
+    "expected_accept": true
+   },
+   {
+    "after": "FAILED",
+    "before": "VERIFIED",
+    "expected_accept": false
+   },
+   {
+    "after": "FAILED",
+    "before": "VERIFIED",
+    "expected_accept": false
+   },
+   {
+    "after": "FAILED",
+    "before": "FAILED",
+    "expected_accept": false
+   },
+   {
+    "after": "FAILED",
+    "before": "FAILED",
+    "expected_accept": false
+   }
+  ],
+  "fixtures_sha256": "10d45ea19c94e45b653434b5ba9643871a61d7cb6c92137eabf7847812619d8b",
+  "proposal_sha256": "be2f0dfee0755d274c17e10d5c2010581e7739e24bdd3812e8b38adf6cb04ca9"
+ },
+ "v2_sha256_matches": true,
+ "v1_sha256_matches": true
+}
