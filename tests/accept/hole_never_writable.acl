@@ -1,0 +1,12 @@
+# hole: file path can never be written, so this ensure always fails at run time
+contract T v1.0 {
+  input name String
+  input n Int
+  output message String
+  allow write "out/a.txt"
+  infer t
+  budget attempts 1
+  budget calls 2
+  ensure output.message == input.name
+  ensure file["other/b.txt"] == output.message
+}

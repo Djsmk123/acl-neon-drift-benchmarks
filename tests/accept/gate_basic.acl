@@ -1,0 +1,4 @@
+gate G v1
+allow change lib/a.dart
+require file lib/a.dart
+verify checker

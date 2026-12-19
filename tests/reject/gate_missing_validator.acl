@@ -1,0 +1,3 @@
+# expect: missing validator
+gate G v1
+allow change lib/a.dart

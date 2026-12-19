@@ -1,0 +1,12 @@
+# expect: invalid invariant operand output.message
+contract T v1.0 {
+  input name String
+  input n Int
+  output message String
+  allow write "out/a.txt"
+  infer t
+  budget attempts 1
+  budget calls 2
+  invariant output.message == ""
+  ensure output.message == input.name
+}
