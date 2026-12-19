@@ -1,4 +1,4 @@
-use super::{compile, digest, execute, ident, json, path_ok, Result, Value};
+use super::{ast::Check, compile, digest, execute, ident, json, path_ok, Result, Value};
 use sha2::{Digest, Sha256};
 
 #[cfg(test)]
@@ -95,6 +95,9 @@ pub fn extend(old: &str, rules: &str) -> Result<String> {
 pub fn verify(old: &str, proposed: &str, suite: &Value) -> Result<Value> {
     let base = compile(old)?;
     let next = compile(proposed)?;
+    // Assertions are compared in their rendered (source-token) form.
+    let base_checks: Vec<_> = base.checks.iter().map(Check::tuple).collect();
+    let next_checks: Vec<_> = next.checks.iter().map(Check::tuple).collect();
     if base.name != next.name
         || base.input != next.input
         || base.output != next.output
@@ -102,17 +105,16 @@ pub fn verify(old: &str, proposed: &str, suite: &Value) -> Result<Value> {
         || base.stage != next.stage
         || base.calls != next.calls
         || base.attempts != next.attempts
-        || !base.checks.iter().all(|check| next.checks.contains(check))
+        || !base_checks.iter().all(|check| next_checks.contains(check))
     {
         return Err(
             "approved interface, capabilities, budgets, stage and assertions must be preserved"
                 .into(),
         );
     }
-    let added: Vec<_> = next
-        .checks
+    let added: Vec<_> = next_checks
         .iter()
-        .filter(|check| !base.checks.contains(check))
+        .filter(|check| !base_checks.contains(check))
         .collect();
     if added.is_empty() || added.iter().any(|check| check.0 == "require") {
         return Err("expected new postcondition or invariant".into());
