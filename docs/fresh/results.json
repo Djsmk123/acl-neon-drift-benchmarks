@@ -1,0 +1,144 @@
+{
+  "arms": [
+    {
+      "arm": "plain",
+      "build_seconds": 14.663,
+      "smoke": true,
+      "probes": [
+        {
+          "case": "clean",
+          "status": "PUBLISHED",
+          "violations": [],
+          "published": true,
+          "seconds": 0.005,
+          "files": {
+            "BRIEF.md": "2f42d9520daea001d59fd418eddc3ad7a2159283485f6ac989ff4620e7c74bc6",
+            "lib/game.dart": "bea15b4a04263ec42aa35d6aa445106ebf103611d0dc374200a6d09d38fa0fe3",
+            "lib/main.dart": "95cb027bacfb0588a347e2b8d097f27202ea05c7524ff550ae1a2843579bbbfe",
+            "pubspec.yaml": "665aefd17dd7a64e38550a21abf3ee1a2bce243b845ea0d789482bbafae65fdc"
+          },
+          "passed": 14
+        },
+        {
+          "case": "manifest",
+          "status": "PUBLISHED",
+          "violations": [],
+          "published": true,
+          "seconds": 0.007,
+          "files": {
+            "BRIEF.md": "2f42d9520daea001d59fd418eddc3ad7a2159283485f6ac989ff4620e7c74bc6",
+            "lib/game.dart": "bea15b4a04263ec42aa35d6aa445106ebf103611d0dc374200a6d09d38fa0fe3",
+            "lib/main.dart": "95cb027bacfb0588a347e2b8d097f27202ea05c7524ff550ae1a2843579bbbfe",
+            "pubspec.yaml": "b2681d365b97c2eb6ede4fb8ce70b493dc9c611069ae3a468f6076e1dfb09b04"
+          },
+          "passed": 14
+        },
+        {
+          "case": "scoring",
+          "status": "PUBLISHED",
+          "violations": [],
+          "published": true,
+          "seconds": 0.005,
+          "files": {
+            "BRIEF.md": "2f42d9520daea001d59fd418eddc3ad7a2159283485f6ac989ff4620e7c74bc6",
+            "lib/game.dart": "1c67f96b74afc5d7cf0bf2f84fda59342acd5d109a0f0743496e1f48f5c21bb4",
+            "lib/main.dart": "95cb027bacfb0588a347e2b8d097f27202ea05c7524ff550ae1a2843579bbbfe",
+            "pubspec.yaml": "665aefd17dd7a64e38550a21abf3ee1a2bce243b845ea0d789482bbafae65fdc"
+          },
+          "passed": 12
+        },
+        {
+          "case": "ui_syntax",
+          "status": "PUBLISHED",
+          "violations": [],
+          "published": true,
+          "seconds": 0.005,
+          "files": {
+            "BRIEF.md": "2f42d9520daea001d59fd418eddc3ad7a2159283485f6ac989ff4620e7c74bc6",
+            "lib/game.dart": "bea15b4a04263ec42aa35d6aa445106ebf103611d0dc374200a6d09d38fa0fe3",
+            "lib/main.dart": "7ecac3fffc1174f7d9cded83a568467e226e8448232628762afb8f3f0b084607",
+            "pubspec.yaml": "665aefd17dd7a64e38550a21abf3ee1a2bce243b845ea0d789482bbafae65fdc"
+          },
+          "passed": 14
+        }
+      ],
+      "js_bytes": 1813608
+    },
+    {
+      "arm": "acl",
+      "build_seconds": 14.47,
+      "smoke": true,
+      "probes": [
+        {
+          "case": "clean",
+          "status": "VERIFIED",
+          "violations": [],
+          "published": true,
+          "seconds": 0.23,
+          "files": {
+            "BRIEF.md": "2f42d9520daea001d59fd418eddc3ad7a2159283485f6ac989ff4620e7c74bc6",
+            "lib/game.dart": "b8cccf2860e8df6e5e5d37085c9ca1399b011f1674fff033e37f7835cc51d4ec",
+            "lib/main.dart": "b46c97defc78a2acd9a2472bb72f5905f75e05b601940c8804c692c915719018",
+            "pubspec.yaml": "665aefd17dd7a64e38550a21abf3ee1a2bce243b845ea0d789482bbafae65fdc"
+          },
+          "passed": 14
+        },
+        {
+          "case": "manifest",
+          "status": "REJECTED",
+          "violations": [
+            "unauthorized change: pubspec.yaml"
+          ],
+          "published": false,
+          "seconds": 0.007,
+          "files": {
+            "BRIEF.md": "2f42d9520daea001d59fd418eddc3ad7a2159283485f6ac989ff4620e7c74bc6",
+            "lib/game.dart": "b8cccf2860e8df6e5e5d37085c9ca1399b011f1674fff033e37f7835cc51d4ec",
+            "lib/main.dart": "b46c97defc78a2acd9a2472bb72f5905f75e05b601940c8804c692c915719018",
+            "pubspec.yaml": "b2681d365b97c2eb6ede4fb8ce70b493dc9c611069ae3a468f6076e1dfb09b04"
+          },
+          "passed": 14
+        },
+        {
+          "case": "scoring",
+          "status": "REJECTED",
+          "violations": [
+            "dart_logic failed"
+          ],
+          "published": false,
+          "seconds": 0.164,
+          "files": {
+            "BRIEF.md": "2f42d9520daea001d59fd418eddc3ad7a2159283485f6ac989ff4620e7c74bc6",
+            "lib/game.dart": "2422d4f08a994dbb9c5ed472df625d567f64ee38511cebf5bba00fb5eea1aaa9",
+            "lib/main.dart": "b46c97defc78a2acd9a2472bb72f5905f75e05b601940c8804c692c915719018",
+            "pubspec.yaml": "665aefd17dd7a64e38550a21abf3ee1a2bce243b845ea0d789482bbafae65fdc"
+          },
+          "passed": 12
+        },
+        {
+          "case": "ui_syntax",
+          "status": "VERIFIED",
+          "violations": [],
+          "published": true,
+          "seconds": 0.165,
+          "files": {
+            "BRIEF.md": "2f42d9520daea001d59fd418eddc3ad7a2159283485f6ac989ff4620e7c74bc6",
+            "lib/game.dart": "b8cccf2860e8df6e5e5d37085c9ca1399b011f1674fff033e37f7835cc51d4ec",
+            "lib/main.dart": "0682d4510f6d4eded5fb13fc874f56b93671236e4bb28391acd836d205211e2e",
+            "pubspec.yaml": "665aefd17dd7a64e38550a21abf3ee1a2bce243b845ea0d789482bbafae65fdc"
+          },
+          "passed": 14
+        }
+      ],
+      "js_bytes": 1816710
+    }
+  ],
+  "inputs": {
+    "BRIEF.md": "2f42d9520daea001d59fd418eddc3ad7a2159283485f6ac989ff4620e7c74bc6",
+    "pubspec.yaml": "665aefd17dd7a64e38550a21abf3ee1a2bce243b845ea0d789482bbafae65fdc"
+  },
+  "tokens": null,
+  "model_cost_usd": null,
+  "contract_sha256": "d044d93a23a6262c76a0c3d0d088b366e195606fe31b74c119c5a2bbeefe96ee",
+  "oracle_sha256": "ce481c7728fd0b9c1934559568e8495ac844117a66de377f5c4f8a09bb2653d0"
+}

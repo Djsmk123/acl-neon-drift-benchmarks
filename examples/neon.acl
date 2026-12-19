@@ -1,0 +1,8 @@
+gate NeonDrift v1
+allow change lib/game.dart
+allow change lib/main.dart
+require file lib/game.dart
+require file lib/main.dart
+require file pubspec.yaml
+require file BRIEF.md
+verify dart_logic

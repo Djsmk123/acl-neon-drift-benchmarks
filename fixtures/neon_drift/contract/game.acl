@@ -1,0 +1,9 @@
+contract NeonDrift 0.1
+allow change lib/game.dart
+allow change lib/main.dart
+protect pubspec.yaml
+protect BRIEF.md
+require logic tests 14
+timeout 20
+on violation reject
+on success commit

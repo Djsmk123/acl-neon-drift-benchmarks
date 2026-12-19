@@ -1,0 +1,19 @@
+Arm,Scope,Cases,Clean accepted,Regressions detected of 5,Fresh model calls,Input tokens,Output tokens,Model API cost USD,Clean web compile seconds
+Plain publication,artifact copy,6,1,0,0,0,0,0,14.8
+Dart tests alone,observed test exit,6,1,4,0,0,0,0,
+Rust ACL,artifact gate,6,1,5,0,0,0,0,14.3
+JSON Schema (Ajv),evidence validation,6,1,5,0,0,0,0,
+SQL (SQLite),evidence validation,6,1,5,0,0,0,0,
+AgentContract,research only,,,,,,,,
+Contract4Agents,research only,,,,,,,,
+AgentSpec (Wang et al.),research only,,,,,,,,
+LLMLL,research only,,,,,,,,
+Agent Contracts,research only,,,,,,,,
+AgentSpec (Anudeepsrib),research only,,,,,,,,
+LMQL,research only,,,,,,,,
+BAML,research only,,,,,,,,
+Cedar,research only,,,,,,,,
+AgentCore Policy,research only,,,,,,,,
+AWS Greenlight,research only,,,,,,,,
+Claude Code Hooks,research only,,,,,,,,
+IBM PDL,research only,,,,,,,,

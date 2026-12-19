@@ -1,0 +1,13 @@
+contract Greeting v1.0 {
+  input name String
+  output message String
+  require input.name != ""
+  allow write "lib/**"
+  deny write "lib/private/**"
+  budget attempts 2
+  budget calls 4
+  infer greet
+  invariant modified_files <= 1
+  ensure output.message == input.name
+  ensure file["lib/greeting.txt"] == output.message
+}

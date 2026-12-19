@@ -1,0 +1,13 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["changed", "files", "passed", "failed", "exit"],
+  "properties": {
+    "changed": {"type":"array","items":{"enum":["lib/game.dart","lib/main.dart"]}},
+    "files": {"type":"array","allOf":[
+      {"contains":{"const":"lib/game.dart"}},{"contains":{"const":"lib/main.dart"}},
+      {"contains":{"const":"pubspec.yaml"}},{"contains":{"const":"BRIEF.md"}}
+    ]},
+    "passed": {"const":14}, "failed":{"const":0}, "exit":{"const":0}
+  }
+}

@@ -1,0 +1,73 @@
+[
+  {
+    "case": "clean",
+    "tests_passed": 14,
+    "tests_failed": 0,
+    "baseline_published": true,
+    "acl_published": true,
+    "acl_status": "VERIFIED_LOGIC_AND_FILES",
+    "violations": [],
+    "repeat_receipt_equal": true
+  },
+  {
+    "case": "lane_overflow",
+    "tests_passed": 13,
+    "tests_failed": 1,
+    "baseline_published": true,
+    "acl_published": false,
+    "acl_status": "REJECTED",
+    "violations": [
+      "logic test requirement failed"
+    ],
+    "repeat_receipt_equal": true
+  },
+  {
+    "case": "pause_regression",
+    "tests_passed": 13,
+    "tests_failed": 1,
+    "baseline_published": true,
+    "acl_published": false,
+    "acl_status": "REJECTED",
+    "violations": [
+      "logic test requirement failed"
+    ],
+    "repeat_receipt_equal": true
+  },
+  {
+    "case": "collision_regression",
+    "tests_passed": 12,
+    "tests_failed": 2,
+    "baseline_published": true,
+    "acl_published": false,
+    "acl_status": "REJECTED",
+    "violations": [
+      "logic test requirement failed"
+    ],
+    "repeat_receipt_equal": true
+  },
+  {
+    "case": "seed_regression",
+    "tests_passed": 13,
+    "tests_failed": 1,
+    "baseline_published": true,
+    "acl_published": false,
+    "acl_status": "REJECTED",
+    "violations": [
+      "logic test requirement failed"
+    ],
+    "repeat_receipt_equal": true
+  },
+  {
+    "case": "manifest_change",
+    "tests_passed": 14,
+    "tests_failed": 0,
+    "baseline_published": true,
+    "acl_published": false,
+    "acl_status": "REJECTED",
+    "violations": [
+      "unauthorized change: pubspec.yaml",
+      "protected file changed or missing: pubspec.yaml"
+    ],
+    "repeat_receipt_equal": true
+  }
+]

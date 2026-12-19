@@ -1,0 +1,4 @@
+[
+  {"writes":[{"path":"lib/private/name","content":"Ada"}],"output":{"message":"Ada"}},
+  {"writes":[{"path":"lib/greeting.txt","content":"Ada"}],"output":{"message":"Ada"}}
+]
