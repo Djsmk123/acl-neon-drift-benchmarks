@@ -1,0 +1,2 @@
+ensure output.combo_passed == input.combo_total
+ensure output.output_tokens <= input.token_budget

@@ -1,0 +1,46 @@
+{
+    "added": [
+        [
+            "ensure",
+            "output.combo_passed",
+            "==",
+            "input.combo_total"
+        ],
+        [
+            "ensure",
+            "output.output_tokens",
+            "<=",
+            "input.token_budget"
+        ]
+    ],
+    "approved_sha256": "9141c87ed3fe259f1a349f55eec518a46f93e964eeea8b16279674f728b5cf4c",
+    "fixtures": [
+        {
+            "after": "VERIFIED",
+            "before": "VERIFIED",
+            "expected_accept": true
+        },
+        {
+            "after": "FAILED",
+            "before": "VERIFIED",
+            "expected_accept": false
+        },
+        {
+            "after": "FAILED",
+            "before": "VERIFIED",
+            "expected_accept": false
+        },
+        {
+            "after": "FAILED",
+            "before": "FAILED",
+            "expected_accept": false
+        },
+        {
+            "after": "FAILED",
+            "before": "FAILED",
+            "expected_accept": false
+        }
+    ],
+    "fixtures_sha256": "10d45ea19c94e45b653434b5ba9643871a61d7cb6c92137eabf7847812619d8b",
+    "proposal_sha256": "0e77aa04002d976933a938f36a3a9007d647fe4d084f710c1b6a9d61f6a2bd34"
+}

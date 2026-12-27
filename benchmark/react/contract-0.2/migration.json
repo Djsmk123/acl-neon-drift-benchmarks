@@ -1,0 +1,17 @@
+{
+ "groups": {
+  "record": {
+   "decisions": 42,
+   "identical": 42
+  },
+  "fixture": {
+   "decisions": 10,
+   "identical": 10
+  },
+  "fuzz": {
+   "decisions": 400,
+   "identical": 400
+  }
+ },
+ "differences": []
+}
