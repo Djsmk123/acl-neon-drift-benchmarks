@@ -268,3 +268,23 @@ fn collector_sees_the_changed_files() {
     assert_eq!(collected_stop(&root, &[]).0, 0);
     assert_eq!(fs::read_to_string(root.join("changed.txt")).unwrap(), "src/sum.js");
 }
+
+#[test]
+fn extra_skipped_directories_are_ignored() {
+    let root = project("skip");
+    let run = |args: &[&str], event: &Value| {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_acl")).arg("hook").args(args).env_remove("CLAUDE_PROJECT_DIR")
+            .env("ACL_HOOK_SKIP", "target, build")
+            .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+        child.stdin.take().unwrap().write_all(event.to_string().as_bytes()).unwrap();
+        let out = child.wait_with_output().unwrap();
+        (out.status.code().unwrap(), String::from_utf8_lossy(&out.stderr).into_owned())
+    };
+    assert_eq!(run(&["start"], &json!({"session_id": "k", "cwd": root})).0, 0);
+    fs::create_dir_all(root.join("target/debug")).unwrap();
+    fs::write(root.join("target/debug/acl"), "binary").unwrap();
+    fs::write(root.join("greeting.txt"), "Hello, Ada!").unwrap();
+    let (code, note) = run(&["stop", CONTRACT, INPUT], &json!({"session_id": "k", "cwd": root}));
+    assert_eq!(code, 0, "{note}");
+    assert!(note.contains("changed outside the file tools: greeting.txt]"), "{note}");
+}

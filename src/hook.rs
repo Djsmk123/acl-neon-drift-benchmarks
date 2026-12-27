@@ -24,7 +24,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 const FILE_TOOLS: [&str; 4] = ["Write", "Edit", "MultiEdit", "NotebookEdit"];
-/// Directories never included in a project snapshot, at any depth.
+/// Directories never included in a project snapshot, at any depth. `ACL_HOOK_SKIP` adds more
+/// (comma-separated names, for example `target`); set it the same for start and stop.
 const SKIPPED_DIRS: [&str; 3] = [".git", ".acl", "node_modules"];
 
 /// Outcome for Claude Code: allow (exit 0) or block with a reason for the agent (exit 2).
@@ -101,7 +102,9 @@ fn snapshot(root: &Path) -> Result<BTreeMap<String, String>> {
             let kind = entry.file_type().map_err(|e| e.to_string())?;
             let name = entry.file_name();
             if kind.is_dir() {
-                if !SKIPPED_DIRS.iter().any(|skip| name == *skip) {
+                let extra = std::env::var("ACL_HOOK_SKIP").unwrap_or_default();
+                let skipped = SKIPPED_DIRS.iter().copied().chain(extra.split(',').map(str::trim).filter(|d| !d.is_empty()));
+                if !skipped.into_iter().any(|skip| name == skip) {
                     visit(&path, root, out)?;
                 }
             } else if kind.is_file() {

@@ -73,7 +73,7 @@ Lessons from the first run:
 ## What it does not cover
 
 - **Real-time shell blocking.** `acl hook pre` sees only tools that report a file path. A `Bash` command such as `echo > file` is not blocked when it runs; the Stop check catches it afterwards, and the file stays on disk until the agent fixes it. Deny shell writes through permissions if they must never happen.
-- **Skipped directories.** Changes under `.git/`, `.acl/` and `node_modules/` are not seen. Large projects make the snapshot slower, since every file is hashed at start and stop.
+- **Skipped directories.** Changes under `.git/`, `.acl/` and `node_modules/` are not seen, nor under directories named in `ACL_HOOK_SKIP` (comma-separated, for example `ACL_HOOK_SKIP=target` for Cargo builds; set it identically for `start` and `stop`). Large projects make the snapshot slower, since every file is hashed at start and stop.
 - **Its own state.** `.acl/` lives in the project. An agent that may write there can tamper with session state. Deny writes to `.acl/**` in permissions and keep records you rely on outside the agent's reach.
 - **Behaviour.** The contract sees file contents and supplied outputs. It does not run tests or build the project; a trusted collector has to supply those results as outputs.
 - **Other harnesses.** The hook protocol is Claude Code's. Another runner needs its own adapter.
