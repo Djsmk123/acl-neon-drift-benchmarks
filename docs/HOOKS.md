@@ -40,7 +40,7 @@ contract FixSum v1.0 {
 }
 ```
 
-The collector **fails closed**. A collector that exits non-zero, prints anything other than one JSON object, or runs past `ACL_COLLECTOR_TIMEOUT` seconds (default 600) fails the check with that reason. Output that does not match the contract's schema fails as `schema mismatch`. On timeout the collector's whole process group is killed, including test runners or servers it started. The record's `observed.collector` holds the command, the SHA-256 of the collector script when the command's first word is a file in the project, the exit code, the duration and the last 600 characters of stdout and stderr.
+The collector **fails closed**. A collector that exits non-zero, prints anything other than one JSON object, or runs past `ACL_COLLECTOR_TIMEOUT` seconds (default 600) fails the check with that reason. Output that does not match the contract's schema fails as `schema mismatch`. On timeout the collector's whole process group is killed, including test runners or servers it started. The record's `observed.collector` holds the command, the collector script's path and SHA-256 (the first word of the command that names a file, such as the script in `sh collect.sh`), the exit code, the duration and the last 600 characters of stdout and stderr.
 
 **Keep the collector out of the agent's reach.** If the agent can edit the collector or the tests it runs, it can make them report success. Put them under paths the contract does not allow. The baseline then also catches shell edits to them.
 

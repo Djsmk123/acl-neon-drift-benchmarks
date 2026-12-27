@@ -188,14 +188,15 @@ fn collect(root: &Path, program: &str, changed: &[String]) -> std::result::Resul
     use std::process::{Command, Stdio};
     use std::time::{Duration, Instant};
     let timeout = std::env::var("ACL_COLLECTOR_TIMEOUT").ok().and_then(|v| v.parse().ok()).unwrap_or(600u64);
-    let identity = program
+    // Identity: the first word of the command that names a file (`sh /abs/collect.sh` hashes
+    // the script, not `sh`), absolute or relative to the project root.
+    let script = program
         .split_whitespace()
-        .next()
-        .map(|first| root.join(first))
-        .filter(|path| path.is_file())
-        .and_then(|path| fs::read(path).ok())
-        .map(|bytes| format!("{:x}", Sha256::digest(&bytes)));
-    let mut meta = json!({"program": program, "program_sha256": identity, "timeout_seconds": timeout});
+        .map(|word| word.trim_matches(|c| c == '\'' || c == '"'))
+        .map(|word| root.join(word))
+        .find(|path| path.is_file());
+    let identity = script.as_ref().and_then(|path| fs::read(path).ok()).map(|bytes| format!("{:x}", Sha256::digest(&bytes)));
+    let mut meta = json!({"program": program, "program_file": script.map(|p| p.display().to_string()), "program_sha256": identity, "timeout_seconds": timeout});
     let started = Instant::now();
     let mut command = Command::new("sh");
     // Own process group, so a timeout kills everything the collector started (a test runner, a

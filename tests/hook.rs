@@ -232,6 +232,7 @@ fn collector_outputs_decide_the_contract() {
     let collector = &record["observed"]["collector"];
     assert_eq!(collector["exit"], 0);
     assert_eq!(collector["program"], "sh collect.sh");
+    assert_eq!(collector["program_sha256"].as_str().unwrap().len(), 64, "the script, not `sh`, is hashed");
     assert_eq!(record["proposals"][0]["output"], json!({"tests_passed": 2, "tests_failed": 0}));
 
     let root = collected_project("collect-fail", RUN_TESTS, "export const sum = (a, b) => a - b;\n");
