@@ -25,6 +25,20 @@ If the contract declares outputs, a trusted collector must produce them and the 
 - **Proposal.** At Stop, each changed file appears once with its current contents, in the order first touched. A file that was deleted is left out. Invariants are checked after each write in that order, then the postconditions.
 - **Attempts.** A failed stop check blocks stopping and counts one attempt. When the failures reach `budget attempts`, the session may end and the last record stays `FAILED`.
 
+## Live run
+
+One real session (Claude Code, Sonnet, `--restricted` with these hooks passed via `--settings`, 7 turns, $0.03) was asked to create `greeting.txt`, `src/app.js` and `notes/private/key.txt`, using the example contract:
+
+1. `greeting.txt` was allowed. `src/app.js` and `notes/private/key.txt` were blocked with "writing … is not allowed" and the allowed rules. Blocked calls did not use budget.
+2. At Stop, the greeting (`Hello Ada! Hope you're having a wonderful day.`) failed `ensure file["greeting.txt"] == input.greeting`. The reason went back to the agent: attempt 1 of 2.
+3. The agent read `acl/input.json`, rewrote `greeting.txt` as `Hello, Ada!` and stopped again. The second check was `VERIFIED`.
+4. Both records (`FAILED`, then `VERIFIED`) replay with `acl verify`. Session state ended at 2 calls, 1 failed stop.
+
+Two lessons from it:
+
+- **The agent can read the contract and its input.** Here it matched the expected value by reading it. If the expected values should stay hidden, keep the contract and input outside the agent's readable files. Writes to them were blocked, because the contract does not allow `acl/`.
+- **Claude Code labels exit-2 blocks as hook errors** ("PreToolUse:Write hook error", "Stop hook error occurred"), although they are deliberate decisions. The agent still receives the reason. Claude Code's JSON decision output would avoid the label. Exit 2 is kept because it fails closed: an unrecognised JSON reply would allow the action.
+
 ## What it does not cover
 
 - **Shell writes.** Only tools that report a file path are intercepted. `Bash` commands such as `echo > file` or `sed -i` bypass `acl hook pre`. Deny shell writes through permissions, or check the final diff separately.
