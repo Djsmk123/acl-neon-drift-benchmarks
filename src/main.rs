@@ -25,8 +25,20 @@ fn read(path: &str) -> Result<String> {
 fn parse(data: &str) -> Result<Value> {
     serde_json::from_str(data).map_err(|err| err.to_string())
 }
+const USAGE: &str = "usage: acl COMMAND [ARGS]
+  acl init SPEC [--lang 0.2]
+  acl update APPROVED CHANGE CASES
+  acl validate-update APPROVED PROPOSED CASES
+  acl gate CONTRACT BASELINE CANDIDATE VALIDATOR ADAPTER [--commit DEST]
+  acl check|build CONTRACT
+  acl run CONTRACT INPUT PROPOSALS|-
+  acl verify|replay RECORD
+  acl hook start | hook pre CONTRACT | hook stop CONTRACT INPUT [OUTPUT | --collector PROGRAM]  (hook JSON on stdin)
+  acl --help | -h
+";
 fn cli(args: &[String]) -> Result<bool> {
     match args {
+        [flag] if flag == "--help" || flag == "-h" => print!("{USAGE}"),
         [cmd, spec] if cmd == "init" => {
             print!("{}", author::generate(&parse(&read(spec)?)?, ast::Lang::V1)?);
         }
@@ -93,7 +105,7 @@ fn cli(args: &[String]) -> Result<bool> {
                 }
             }
         }
-        _ => return Err("usage: acl check|build CONTRACT | run CONTRACT INPUT PROPOSALS|- | verify|replay RECORD".into()),
+        _ => return Err(USAGE.trim_end().into()),
     }
     Ok(true)
 }
