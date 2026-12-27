@@ -1,0 +1,14 @@
+acl 0.2
+# Gate for an agent session: write the greeting and optional notes, nothing else.
+contract Greeting v1.0 {
+  input greeting String
+  allow write "greeting.txt"
+  allow write "notes/**"
+  deny write "notes/private/**"
+  infer agent
+  budget attempts 2
+  budget calls 3
+  invariant file["notes/todo.md"] != "secret"
+  ensure exists file["greeting.txt"]
+  ensure file["greeting.txt"] == input.greeting
+}

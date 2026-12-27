@@ -4,6 +4,7 @@ mod author;
 mod check;
 mod eval;
 mod gate;
+mod hook;
 use ast::{ident, path_ok};
 use check::compile;
 use eval::execute;
@@ -69,6 +70,24 @@ fn cli(args: &[String]) -> Result<bool> {
             if receipt != record["receipt"] {return Err("receipt mismatch".into())}
             println!("{receipt}");
             return Ok(receipt["status"] == "VERIFIED")
+        }
+        [cmd, event, rest @ ..] if cmd == "hook" => {
+            let mut data = String::new();
+            io::stdin().read_to_string(&mut data).map_err(|err| err.to_string())?;
+            let payload = parse(&data)?;
+            let decision = match (event.as_str(), rest) {
+                ("pre", [contract]) => hook::pre(contract, &payload)?,
+                ("stop", [contract, input]) => hook::stop(contract, input, None, &payload)?,
+                ("stop", [contract, input, output]) => hook::stop(contract, input, Some(output), &payload)?,
+                _ => return Err("usage: acl hook pre CONTRACT | hook stop CONTRACT INPUT [OUTPUT]  (hook JSON on stdin)".into()),
+            };
+            match decision {
+                hook::Decision::Allow(note) => eprintln!("{note}"),
+                hook::Decision::Block(reason) => {
+                    eprintln!("{reason}");
+                    std::process::exit(2)
+                }
+            }
         }
         _ => return Err("usage: acl check|build CONTRACT | run CONTRACT INPUT PROPOSALS|- | verify|replay RECORD".into()),
     }
