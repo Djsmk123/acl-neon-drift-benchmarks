@@ -1,0 +1,5 @@
+# expect: invalid gate declaration: frobnicate
+gate G v1
+allow change lib/a.dart
+frobnicate
+verify checker

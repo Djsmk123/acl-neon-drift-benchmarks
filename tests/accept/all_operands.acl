@@ -1,0 +1,15 @@
+contract T v1.0 {
+  input name String
+  input n Int
+  output message String
+  allow write "out/a.txt"
+  infer t
+  budget attempts 1
+  budget calls 2
+  require input.name != ""
+  require input.n >= 0
+  invariant modified_files <= 2
+  ensure output.message == input.name
+  ensure file["out/a.txt"] == output.message
+  ensure modified_files >= 1
+}
