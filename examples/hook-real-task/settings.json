@@ -1,0 +1,7 @@
+{
+  "hooks": {
+    "SessionStart": [{"hooks": [{"type": "command", "command": "ACL_HOOK_SKIP=target acl hook start"}]}],
+    "PreToolUse": [{"matcher": "Write|Edit|MultiEdit|NotebookEdit", "hooks": [{"type": "command", "command": "acl hook pre /path/to/gate/contract.acl"}]}],
+    "Stop": [{"hooks": [{"type": "command", "timeout": 600, "command": "ACL_HOOK_SKIP=target acl hook stop /path/to/gate/contract.acl /path/to/gate/input.json --collector 'sh /path/to/gate/collect.sh'"}]}]
+  }
+}

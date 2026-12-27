@@ -1,0 +1,18 @@
+acl 0.2
+# Real task: complete usage text and an `acl --help` flag. Hidden from the agent.
+contract HelpFlag v1.0 {
+  output build_ok Bool
+  output help_ok Bool
+  output tests_failed Int
+  output tests_passed Int
+  allow write "src/main.rs"
+  allow write "tests/help.rs"
+  infer agent
+  budget attempts 3
+  budget calls 10
+  ensure exists file["tests/help.rs"]
+  ensure output.build_ok == true
+  ensure output.tests_failed == 0
+  ensure output.tests_passed >= 36
+  ensure output.help_ok == true
+}

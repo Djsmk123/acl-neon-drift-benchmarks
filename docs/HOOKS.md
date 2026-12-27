@@ -70,6 +70,20 @@ Lessons from the first run:
 - **The agent can read the contract and its input.** Here it matched the expected value by reading it. If the expected values should stay hidden, keep the contract and input outside the agent's readable files. Writes to them were blocked, because the contract does not allow `acl/`.
 - **Claude Code labels exit-2 blocks as hook errors** ("PreToolUse:Write hook error", "Stop hook error occurred"), although they are deliberate decisions. The agent still receives the reason. Claude Code's JSON decision output would avoid the label. Exit 2 is kept because it fails closed: an unrecognised JSON reply would allow the action.
 
+## Real task: this repository
+
+The hook gated a Claude Code session (Sonnet, $0.07, 8 turns, 35 s) on a real change to this repository, in a throwaway clone. Before it, `acl` with no arguments printed a usage line that omitted `init`, `update`, `validate-update`, `gate` and `hook`, and there was no `--help`. The prompt asked for `acl --help` / `-h` with the full usage on stdout and exit 0, the same usage on stderr with exit 2 otherwise, and a test in `tests/help.rs`.
+
+The gate lived outside the clone, so the agent could neither read nor edit it ([examples/hook-real-task](../examples/hook-real-task)):
+
+- **Contract:** writes allowed only to `src/main.rs` and `tests/help.rs`; at most 10 file changes and 3 stop attempts; `tests/help.rs` must exist; the build must succeed, no test may fail, at least 36 tests must pass (35 before), and the help check must pass.
+- **Collector:** builds, runs `cargo test`, sums the passed and failed counts, and checks that `acl --help` exits 0 and names every subcommand and that bare `acl` exits 2.
+- **Dry run:** on the untouched clone the collector reported `build_ok: true`, `tests_passed: 35`, `help_ok: false`, so the contract failed as it should.
+
+The agent edited `src/main.rs` twice and wrote `tests/help.rs` (3 of 10 changes). The first stop check was `VERIFIED`: build passed, 37 tests passed, none failed, help check passed, no changes outside the file tools. The record replays with `acl verify`. The change was then applied to this repository unmodified.
+
+Two observations. Claude Code ran the agent's read-only shell commands (`ls`, `cat`, `grep`) although only `cargo` was allowed, and its own check refused a `python3` heredoc that would have edited `src/main.rs` from the shell. The run also showed the collector hashed `sh` rather than the script in `sh collect.sh`; it now hashes the first word of the command that names a file.
+
 ## What it does not cover
 
 - **Real-time shell blocking.** `acl hook pre` sees only tools that report a file path. A `Bash` command such as `echo > file` is not blocked when it runs; the Stop check catches it afterwards, and the file stays on disk until the agent fixes it. Deny shell writes through permissions if they must never happen.
