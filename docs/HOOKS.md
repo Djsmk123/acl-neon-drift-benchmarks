@@ -6,7 +6,7 @@
 |---|---|---|
 | SessionStart | `acl hook start` | Records a SHA-256 of every project file (skipping `.git/`, `.acl/`, `node_modules/`). A resumed session keeps its original baseline |
 | PreToolUse on `Write\|Edit\|MultiEdit\|NotebookEdit` | `acl hook pre CONTRACT` | Blocks a change to a path the contract does not allow, outside the project, or beyond `budget calls` |
-| Stop | `acl hook stop CONTRACT INPUT [OUTPUT]` | Compares the disk with the baseline, builds one proposal from every changed file, evaluates the contract and writes a replayable record. On failure the reason goes back to the agent, which keeps working, until `budget attempts` stop checks have failed |
+| Stop | `acl hook stop CONTRACT INPUT [OUTPUT \| --collector PROGRAM]` | Compares the disk with the baseline, builds one proposal from every changed file, evaluates the contract and writes a replayable record. On failure the reason goes back to the agent, which keeps working, until `budget attempts` stop checks have failed |
 
 Exit 0 allows; exit 2 blocks and shows the reason to the agent. Any hook error (a missing contract, invalid JSON) also exits 2, so a broken setup blocks rather than silently allowing.
 
@@ -17,7 +17,32 @@ Exit 0 allows; exit 2 blocks and shows the reason to the agent. Any hook error (
 3. Merge [examples/hook/settings.json](../examples/hook/settings.json) into the project's `.claude/settings.json`.
 4. Add `.acl/` to `.gitignore`. Session state is `.acl/session-<id>.json`; records are `.acl/records/<session>-<attempt>.json`, and `acl verify` replays them.
 
-If the contract declares outputs, a trusted collector must produce them and the Stop command must pass that JSON file as `OUTPUT`. The hook never takes outputs from the agent.
+## Outputs from a trusted collector
+
+A contract that declares outputs needs them from something the agent cannot influence. The hook never takes outputs from the agent. Two ways:
+
+- `acl hook stop CONTRACT INPUT OUTPUT.json` reads a JSON file written by something else.
+- `acl hook stop CONTRACT INPUT --collector "PROGRAM"` runs `sh -c PROGRAM` in the project root after the agent stops. It must print one JSON object with the contract's outputs, such as `{"tests_passed": 12, "tests_failed": 0}`. `ACL_CHANGED_FILES` lists the proposal's files, one per line.
+
+So a contract can require behaviour, not only file contents:
+
+```acl
+acl 0.2
+contract FixSum v1.0 {
+  output tests_failed Int
+  output tests_passed Int
+  allow write "src/**"
+  infer agent
+  budget attempts 3
+  budget calls 5
+  ensure output.tests_failed == 0
+  ensure output.tests_passed >= 2
+}
+```
+
+The collector **fails closed**. A collector that exits non-zero, prints anything other than one JSON object, or runs past `ACL_COLLECTOR_TIMEOUT` seconds (default 600) fails the check with that reason. Output that does not match the contract's schema fails as `schema mismatch`. On timeout the collector's whole process group is killed, including test runners or servers it started. The record's `observed.collector` holds the command, the SHA-256 of the collector script when the command's first word is a file in the project, the exit code, the duration and the last 600 characters of stdout and stderr.
+
+**Keep the collector out of the agent's reach.** If the agent can edit the collector or the tests it runs, it can make them report success. Put them under paths the contract does not allow. The baseline then also catches shell edits to them.
 
 ## Semantics
 

@@ -78,9 +78,12 @@ fn cli(args: &[String]) -> Result<bool> {
             let decision = match (event.as_str(), rest) {
                 ("start", []) => hook::start(&payload)?,
                 ("pre", [contract]) => hook::pre(contract, &payload)?,
-                ("stop", [contract, input]) => hook::stop(contract, input, None, &payload)?,
-                ("stop", [contract, input, output]) => hook::stop(contract, input, Some(output), &payload)?,
-                _ => return Err("usage: acl hook start | hook pre CONTRACT | hook stop CONTRACT INPUT [OUTPUT]  (hook JSON on stdin)".into()),
+                ("stop", [contract, input]) => hook::stop(contract, input, hook::Outputs::None, &payload)?,
+                ("stop", [contract, input, flag, program]) if flag == "--collector" => {
+                    hook::stop(contract, input, hook::Outputs::Collector(program), &payload)?
+                }
+                ("stop", [contract, input, output]) => hook::stop(contract, input, hook::Outputs::File(output), &payload)?,
+                _ => return Err("usage: acl hook start | hook pre CONTRACT | hook stop CONTRACT INPUT [OUTPUT | --collector PROGRAM]  (hook JSON on stdin)".into()),
             };
             match decision {
                 hook::Decision::Allow(note) => eprintln!("{note}"),

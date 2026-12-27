@@ -191,3 +191,80 @@ fn resumed_session_keeps_its_baseline_and_missing_baseline_is_reported() {
     let (_, note) = stop(&root, "nobase");
     assert!(note.contains("no session baseline"), "{note}");
 }
+
+const COLLECTED: &str = "acl 0.2\ncontract Collected v1.0 {\n  output tests_failed Int\n  output tests_passed Int\n  allow write \"src/**\"\n  infer agent\n  budget attempts 3\n  budget calls 5\n  ensure exists file[\"src/sum.js\"]\n  ensure output.tests_failed == 0\n  ensure output.tests_passed >= 2\n}\n";
+
+/// A project with a contract that needs outputs, a collector script outside the writable
+/// paths, and src/sum.js written through the file tool.
+fn collected_project(name: &str, collector: &str, sum: &str) -> PathBuf {
+    let root = project(name);
+    fs::write(root.join("contract.acl"), COLLECTED).unwrap();
+    fs::write(root.join("input.json"), "{}").unwrap();
+    fs::write(root.join("collect.sh"), collector).unwrap();
+    let event = json!({"session_id": "c", "cwd": root, "tool_name": "Write", "tool_input": {"file_path": root.join("src/sum.js")}});
+    assert_eq!(hook(&["pre", root.join("contract.acl").to_str().unwrap()], &event).0, 0);
+    fs::create_dir_all(root.join("src")).unwrap();
+    fs::write(root.join("src/sum.js"), sum).unwrap();
+    root
+}
+
+fn collected_stop(root: &PathBuf, envs: &[(&str, &str)]) -> (i32, String, Value) {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_acl"))
+        .args(["hook", "stop", root.join("contract.acl").to_str().unwrap(), root.join("input.json").to_str().unwrap(), "--collector", "sh collect.sh"])
+        .env_remove("CLAUDE_PROJECT_DIR")
+        .envs(envs.iter().copied())
+        .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped())
+        .spawn().unwrap();
+    child.stdin.take().unwrap().write_all(json!({"session_id": "c", "cwd": root}).to_string().as_bytes()).unwrap();
+    let out = child.wait_with_output().unwrap();
+    let record = fs::read_dir(root.join(".acl/records")).unwrap().map(|e| e.unwrap().path()).max().unwrap();
+    (out.status.code().unwrap(), String::from_utf8_lossy(&out.stderr).into_owned(), serde_json::from_str(&fs::read_to_string(record).unwrap()).unwrap())
+}
+
+const RUN_TESTS: &str = "if grep -q 'a + b' src/sum.js; then echo '{\"tests_passed\":2,\"tests_failed\":0}'; else echo '{\"tests_passed\":1,\"tests_failed\":1}'; fi\n";
+
+#[test]
+fn collector_outputs_decide_the_contract() {
+    let root = collected_project("collect-pass", RUN_TESTS, "export const sum = (a, b) => a + b;\n");
+    let (code, note, record) = collected_stop(&root, &[]);
+    assert_eq!(code, 0, "{note}");
+    assert!(note.contains("VERIFIED"), "{note}");
+    let collector = &record["observed"]["collector"];
+    assert_eq!(collector["exit"], 0);
+    assert_eq!(collector["program"], "sh collect.sh");
+    assert_eq!(record["proposals"][0]["output"], json!({"tests_passed": 2, "tests_failed": 0}));
+
+    let root = collected_project("collect-fail", RUN_TESTS, "export const sum = (a, b) => a - b;\n");
+    let (code, reason, _) = collected_stop(&root, &[]);
+    assert_eq!(code, 2);
+    assert!(reason.contains("ensure failed: output.tests_failed == 0"), "{reason}");
+}
+
+#[test]
+fn collector_failures_fail_closed() {
+    for (name, script, expect) in [
+        ("collect-crash", "echo boom >&2; exit 3\n", "collector failed with exit Some(3): boom"),
+        ("collect-garbage", "echo not json\n", "collector did not print one JSON object"),
+        ("collect-schema", "echo '{\"tests_passed\":2,\"tests_failed\":0,\"extra\":1}'\n", "schema mismatch"),
+    ] {
+        let root = collected_project(name, script, "export const sum = (a, b) => a + b;\n");
+        let (code, reason, _) = collected_stop(&root, &[]);
+        assert_eq!(code, 2, "{name}");
+        assert!(reason.contains(expect), "{name}: {reason}");
+    }
+    let root = collected_project("collect-timeout", "sleep 5; echo '{}'\n", "export const sum = (a, b) => a + b;\n");
+    let started = std::time::Instant::now();
+    let (code, reason, record) = collected_stop(&root, &[("ACL_COLLECTOR_TIMEOUT", "1")]);
+    assert_eq!(code, 2);
+    assert!(reason.contains("collector timed out after 1s"), "{reason}");
+    assert!(started.elapsed().as_secs() < 5, "the collector was killed at the deadline");
+    assert_eq!(record["observed"]["collector"]["timeout_seconds"], 1);
+}
+
+#[test]
+fn collector_sees_the_changed_files() {
+    let script = "printf '%s' \"$ACL_CHANGED_FILES\" > changed.txt; echo '{\"tests_passed\":2,\"tests_failed\":0}'\n";
+    let root = collected_project("collect-env", script, "export const sum = (a, b) => a + b;\n");
+    assert_eq!(collected_stop(&root, &[]).0, 0);
+    assert_eq!(fs::read_to_string(root.join("changed.txt")).unwrap(), "src/sum.js");
+}

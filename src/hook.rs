@@ -167,18 +167,93 @@ pub fn pre(contract_path: &str, event: &Value) -> Result<Decision> {
     Ok(Decision::Allow(format!("{rel}: call {} of {}", calls + 1, contract.calls)))
 }
 
-pub fn stop(contract_path: &str, input_path: &str, output_path: Option<&str>, event: &Value) -> Result<Decision> {
+/// Where the contract's outputs come from at Stop. The agent never supplies them.
+pub enum Outputs<'a> {
+    /// The contract declares no outputs.
+    None,
+    /// A JSON file written by something the agent cannot influence.
+    File(&'a str),
+    /// A trusted program run with `sh -c` in the project root after the agent stops. It must
+    /// print one JSON object on stdout within `ACL_COLLECTOR_TIMEOUT` seconds (default 600).
+    /// `ACL_CHANGED_FILES` lists the proposal's files, one per line.
+    Collector(&'a str),
+}
+
+/// Run a collector; returns its JSON object and a description of the run for the record.
+fn collect(root: &Path, program: &str, changed: &[String]) -> std::result::Result<(Value, Value), (String, Value)> {
+    use std::io::Read as _;
+    use std::process::{Command, Stdio};
+    use std::time::{Duration, Instant};
+    let timeout = std::env::var("ACL_COLLECTOR_TIMEOUT").ok().and_then(|v| v.parse().ok()).unwrap_or(600u64);
+    let identity = program
+        .split_whitespace()
+        .next()
+        .map(|first| root.join(first))
+        .filter(|path| path.is_file())
+        .and_then(|path| fs::read(path).ok())
+        .map(|bytes| format!("{:x}", Sha256::digest(&bytes)));
+    let mut meta = json!({"program": program, "program_sha256": identity, "timeout_seconds": timeout});
+    let started = Instant::now();
+    let mut command = Command::new("sh");
+    // Own process group, so a timeout kills everything the collector started (a test runner, a
+    // server) and the output pipes close.
+    #[cfg(unix)]
+    std::os::unix::process::CommandExt::process_group(&mut command, 0);
+    let mut child = match command
+        .args(["-c", program])
+        .current_dir(root)
+        .env("ACL_CHANGED_FILES", changed.join("\n"))
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+    {
+        Ok(child) => child,
+        Err(e) => return Err((format!("collector could not start: {e}"), meta)),
+    };
+    let mut out_pipe = child.stdout.take().unwrap();
+    let mut err_pipe = child.stderr.take().unwrap();
+    let out_reader = std::thread::spawn(move || { let mut s = String::new(); let _ = out_pipe.read_to_string(&mut s); s });
+    let err_reader = std::thread::spawn(move || { let mut s = String::new(); let _ = err_pipe.read_to_string(&mut s); s });
+    let status = loop {
+        match child.try_wait() {
+            Ok(Some(status)) => break Some(status),
+            Ok(None) if started.elapsed() > Duration::from_secs(timeout) => {
+                #[cfg(unix)]
+                let _ = Command::new("kill").args(["-KILL", &format!("-{}", child.id())]).status();
+                let _ = child.kill();
+                let _ = child.wait();
+                break None;
+            }
+            Ok(None) => std::thread::sleep(Duration::from_millis(50)),
+            Err(e) => return Err((format!("collector wait failed: {e}"), meta)),
+        }
+    };
+    let (stdout, stderr) = (out_reader.join().unwrap_or_default(), err_reader.join().unwrap_or_default());
+    let tail = |text: &str| text.chars().rev().take(600).collect::<Vec<_>>().into_iter().rev().collect::<String>();
+    meta["seconds"] = json!((started.elapsed().as_millis() as f64 / 1000.0));
+    meta["stdout"] = json!(tail(&stdout));
+    meta["stderr"] = json!(tail(&stderr));
+    let Some(status) = status else {
+        return Err((format!("collector timed out after {timeout}s"), meta));
+    };
+    meta["exit"] = json!(status.code());
+    if !status.success() {
+        return Err((format!("collector failed with exit {:?}: {}", status.code(), tail(stderr.trim()).lines().last().unwrap_or("")), meta));
+    }
+    match serde_json::from_str::<Value>(stdout.trim()) {
+        Ok(value) if value.is_object() => Ok((value, meta)),
+        _ => Err(("collector did not print one JSON object".into(), meta)),
+    }
+}
+
+pub fn stop(contract_path: &str, input_path: &str, outputs: Outputs, event: &Value) -> Result<Decision> {
     let source = read(contract_path)?;
     let contract = compile(&source)?;
     let root = project_root(event);
     let session = session_id(event)?;
     let mut state = load_state(&root, &session);
     let input = parse(&read(input_path)?)?;
-    let output = match output_path {
-        Some(path) => parse(&read(path)?)?,
-        None if contract.output.is_empty() => json!({}),
-        None => return Err("contract declares outputs; pass an OUTPUT json file to `acl hook stop`".into()),
-    };
     // Files the file tools changed, in first-touch order.
     let tracked: Vec<String> = state["files"]
         .as_array()
@@ -221,9 +296,26 @@ pub fn stop(contract_path: &str, input_path: &str, output_path: Option<&str>, ev
             Err(_) => {} // removed again after being written
         }
     }
+    let mut collector = Value::Null;
+    let output = match outputs {
+        Outputs::File(path) => parse(&read(path)?)?,
+        Outputs::None if contract.output.is_empty() => json!({}),
+        Outputs::None => return Err("contract declares outputs; pass OUTPUT or --collector PROGRAM to `acl hook stop`".into()),
+        Outputs::Collector(program) => match collect(&root, program, &paths) {
+            Ok((value, meta)) => {
+                collector = meta;
+                value
+            }
+            Err((problem, meta)) => {
+                collector = meta;
+                problems.push(problem);
+                json!({})
+            }
+        },
+    };
     let proposals = json!([{"output": output, "writes": writes}]);
     let receipt = evaluate(&contract, &source, &input, &proposals)?;
-    let observed = json!({"baseline": baseline.is_some(), "outside_file_tools": outside, "deleted": deleted, "problems": problems});
+    let observed = json!({"baseline": baseline.is_some(), "outside_file_tools": outside, "deleted": deleted, "problems": problems, "collector": collector});
     let record = json!({"version":1,"source":source,"input":input,"proposals":proposals,"receipt":receipt,"observed":observed});
     let failed_stops = state["failed_stops"].as_u64().unwrap_or(0) as usize;
     let attempt = failed_stops + 1;
