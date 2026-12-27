@@ -30,11 +30,13 @@ pub struct Plan<'a> {
     validator: &'a str,
     timeout: u32,
     neon: bool,
+    /// Neon dialect: the number of logic cases that must pass, from `require logic tests N`.
+    logic_tests: Option<usize>,
 }
 
 impl Plan<'_> {
     pub fn json(&self) -> Value {
-        json!({"gate":self.id,"allowed":self.allowed,"required":self.required,"protected":self.protected,"validator":self.validator,"timeout_seconds":self.timeout,"logic_tests":self.neon.then_some(14)})
+        json!({"gate":self.id,"allowed":self.allowed,"required":self.required,"protected":self.protected,"validator":self.validator,"timeout_seconds":self.timeout,"logic_tests":self.logic_tests})
     }
 }
 
@@ -86,13 +88,21 @@ pub fn compile(source: &str) -> Result<Plan<'_>> {
     let mut validator = None;
     let mut protected = Vec::new();
     let mut timeout = None;
+    let mut logic_tests = None;
     let mut reject = false;
     let mut commit = false;
     for line in lines {
         match line.split_whitespace().collect::<Vec<_>>().as_slice() {
             ["allow", "change", path] if path_ok(path) => allowed.push(*path),
             ["protect", path] if neon && path_ok(path) => protected.push(*path),
-            ["require", "logic", "tests", "14"] if neon && validator.is_none() => {
+            ["require", "logic", "tests", count] if neon && validator.is_none() => {
+                logic_tests = Some(
+                    count
+                        .parse::<usize>()
+                        .ok()
+                        .filter(|n| (1..=1000).contains(n))
+                        .ok_or("invalid logic test count")?,
+                );
                 validator = Some("dart_logic")
             }
             ["timeout", seconds] if neon && timeout.is_none() => {
@@ -130,7 +140,66 @@ pub fn compile(source: &str) -> Result<Plan<'_>> {
         validator: validator.ok_or("missing validator")?,
         timeout: timeout.unwrap_or(20),
         neon,
+        logic_tests,
     })
+}
+
+/// Validator output, typed. The receipt keeps the raw JSON; decisions use this.
+struct Evidence {
+    passed: bool,
+    /// Neon dialect: `[status, case id, ...]` per logic case.
+    cases: Option<Vec<(String, String)>>,
+}
+
+impl Evidence {
+    fn parse(raw: &Value, need_cases: bool) -> Result<Self> {
+        let passed = raw["passed"].as_bool().ok_or("missing validator verdict")?;
+        let cases = match raw.get("cases") {
+            Some(Value::Array(items)) => Some(
+                items
+                    .iter()
+                    .map(|case| {
+                        (
+                            case[0].as_str().unwrap_or_default().to_owned(),
+                            case[1].as_str().unwrap_or_default().to_owned(),
+                        )
+                    })
+                    .collect(),
+            ),
+            _ if need_cases && passed => return Err("missing logic test evidence".into()),
+            _ => None,
+        };
+        Ok(Self { passed, cases })
+    }
+
+    /// All of cases 01..=count passed, and there are exactly `count` cases.
+    fn all_cases_pass(&self, count: usize) -> bool {
+        let cases = self.cases.as_deref().unwrap_or_default();
+        let passing: std::collections::BTreeSet<_> =
+            cases.iter().filter(|(status, _)| status == "PASS").map(|(_, id)| id.as_str()).collect();
+        cases.len() == count && (1..=count).all(|n| passing.contains(format!("{n:02}").as_str()))
+    }
+}
+
+/// A candidate snapshot that passed every check of the plan. Only `run` can create one, and
+/// `publish` accepts nothing else, so an unverified snapshot cannot be published. It owns the
+/// exact files that were checked: later changes to the candidate directory are not published.
+struct Verified {
+    staged: Snapshot,
+}
+
+fn publish(verified: &Verified, dest: &str) -> Result<()> {
+    let root = Path::new(dest);
+    fs::create_dir(root).map_err(|e| format!("create publication: {e}"))?;
+    for (key, text) in &verified.staged {
+        let path = root.join(key);
+        if let Err(err) = fs::create_dir_all(path.parent().unwrap()).and_then(|_| fs::write(path, text)) {
+            fs::remove_dir_all(root)
+                .map_err(|cleanup| format!("publication failed: {err}; cleanup: {cleanup}"))?;
+            return Err(format!("publication failed: {err}"));
+        }
+    }
+    Ok(())
 }
 
 pub fn run(
@@ -186,46 +255,27 @@ pub fn run(
         }
         evidence = serde_json::from_slice(&output.stdout)
             .map_err(|e| format!("validator response: {e}"))?;
-        if !evidence["passed"]
-            .as_bool()
-            .ok_or("missing validator verdict")?
-        {
+        let typed = Evidence::parse(&evidence, plan.neon)?;
+        if !typed.passed {
             errors.push(format!("{name} failed"))
-        } else if plan.neon {
-            let cases = evidence["cases"]
-                .as_array()
-                .ok_or("missing logic test evidence")?;
-            let numbers: std::collections::BTreeSet<_> = cases
-                .iter()
-                .filter(|case| case[0] == "PASS")
-                .filter_map(|case| case[1].as_str())
-                .collect();
-            if cases.len() != 14 || !(1..=14).all(|n| numbers.contains(format!("{n:02}").as_str()))
-            {
-                errors.push("expected 14 passing logic cases".into());
+        } else if let Some(count) = plan.logic_tests {
+            if !typed.all_cases_pass(count) {
+                errors.push(format!("expected {count} passing logic cases"));
             }
         }
     }
     let accepted = errors.is_empty();
-    if let Some(dest) = destination.filter(|_| accepted) {
-        let root = Path::new(dest);
-        fs::create_dir(root).map_err(|e| format!("create publication: {e}"))?;
-        for (key, text) in &staged {
-            let path = root.join(key);
-            if let Err(err) =
-                fs::create_dir_all(path.parent().unwrap()).and_then(|_| fs::write(path, text))
-            {
-                fs::remove_dir_all(root)
-                    .map_err(|cleanup| format!("publication failed: {err}; cleanup: {cleanup}"))?;
-                return Err(format!("publication failed: {err}"));
-            }
-        }
+    let candidate_sha256 = digest(&json!(staged));
+    // The only way to a `Verified` value is through every check above.
+    let verified = accepted.then(|| Verified { staged: staged.clone() });
+    if let (Some(dest), Some(verified)) = (destination, &verified) {
+        publish(verified, dest)?;
     }
     println!(
         "{}",
         json!({"gate":plan.id,"status":if accepted {"VERIFIED"} else {"REJECTED"},
         "contract_sha256":format!("{:x}",<sha2::Sha256 as sha2::Digest>::digest(source.as_bytes())),
-        "baseline_sha256":digest(&json!(before)),"candidate_sha256":digest(&json!(staged)),
+        "baseline_sha256":digest(&json!(before)),"candidate_sha256":candidate_sha256,
         "changes":changed,"validator":name,"evidence":evidence,"violations":errors})
     );
     Ok(accepted)
