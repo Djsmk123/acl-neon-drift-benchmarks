@@ -1,0 +1,10 @@
+# expect: invalid declaration at line 9
+contract T v1.0 {
+  output message String
+  allow write "out/a.txt"
+  infer t
+  budget attempts 1
+  budget calls 1
+  ensure output.message == "hi"
+  ensure exists file["out/a.txt"]
+}

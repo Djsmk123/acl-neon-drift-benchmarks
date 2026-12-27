@@ -17,6 +17,10 @@
 
 [![Pulse Warden dashboard](benchmark/react/screenshots/dashboard.jpg)](https://djsmk123.github.io/acl-neon-drift-benchmarks/react/)
 
+## Language versions
+
+Proposal contracts default to acl 0.1. A contract whose first line is `acl 0.2` gets string literals with spaces, `file[...]` typed as an optional string with `exists` / `absent`, and line-numbered rejection of contracts that cannot behave as written: unwritable file references, duplicate or contradictory permissions, vacuous checks and conflicting bounds. 0.1 behaviour, receipts and records are unchanged. See [docs/TYPES.md](docs/TYPES.md).
+
 ## Generate and revise a contract
 
 Start with a reviewed description of the inputs, outputs, exact writable paths and mandatory postconditions. A person or model can draft that JSON. The generator emits a typed proposal contract with one attempt and exact-path permissions. Use distinct output files: shell redirection truncates its target before ACL starts.

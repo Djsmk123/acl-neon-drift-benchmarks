@@ -1,5 +1,5 @@
 //! Interpreter for checked proposal contracts.
-use crate::ast::{Mode, Op, Operand, Phase, Schema, Term, Ty};
+use crate::ast::{Lang, Mode, Op, Operand, Phase, Schema, Term, Ty};
 use crate::check::{compile, CheckedContract};
 use crate::{digest, Result};
 use serde_json::{json, Map, Value};
@@ -29,15 +29,41 @@ fn validate(schema: &Schema, value: &Value) -> Result<()> {
     Ok(())
 }
 
-/// The run-time value of an operand. A missing input, output or file resolves to `None`, which
-/// makes the enclosing check fail (see docs/TYPES.md).
-fn value(operand: &Operand, input: &Value, output: &Value, files: &Map<String, Value>) -> Option<Value> {
+/// The run-time value of an operand. In acl 0.1 a missing file resolves to `None`, which makes
+/// the enclosing check fail. In acl 0.2 a missing file is `null`: unequal to every string, equal
+/// to another missing file (see docs/TYPES.md). Inputs and outputs are schema-checked first.
+fn value(lang: Lang, operand: &Operand, input: &Value, output: &Value, files: &Map<String, Value>) -> Option<Value> {
     match &operand.term {
         Term::Input(key) => input.get(key.as_str()).cloned(),
         Term::Output(key) => output.get(key.as_str()).cloned(),
-        Term::File(path) => files.get(path.as_str()).cloned(),
+        Term::File(path) => match (files.get(path.as_str()), lang) {
+            (Some(text), _) => Some(text.clone()),
+            (None, Lang::V1) => None,
+            (None, Lang::V2) => Some(Value::Null),
+        },
         Term::ModifiedFiles => Some(json!(files.len())),
         Term::Lit(_) => serde_json::from_str(&operand.raw).ok(),
+    }
+}
+
+fn holds(contract: &CheckedContract, check: &crate::ast::Check, input: &Value, output: &Value, files: &Map<String, Value>) -> bool {
+    let lang = contract.lang;
+    let present = || match &check.left.term {
+        Term::File(path) => files.contains_key(path.as_str()),
+        _ => false,
+    };
+    match (check.op, &check.right) {
+        (Op::Exists, None) => present(),
+        (Op::Absent, None) => !present(),
+        (op, Some(right)) => value(lang, &check.left, input, output, files)
+            .zip(value(lang, right, input, output, files))
+            .is_some_and(|(lhs, rhs)| match op {
+                Op::Eq => lhs == rhs,
+                Op::Ne => lhs != rhs,
+                Op::Le => lhs.as_i64() <= rhs.as_i64(),
+                _ => lhs.as_i64() >= rhs.as_i64(),
+            }),
+        _ => false,
     }
 }
 
@@ -49,22 +75,11 @@ fn check(
     files: &Map<String, Value>,
 ) -> Result<()> {
     for check in contract.checks.iter().filter(|check| check.phase == phase) {
-        let passed = value(&check.left, input, output, files)
-            .zip(value(&check.right, input, output, files))
-            .is_some_and(|(lhs, rhs)| match check.op {
-                Op::Eq => lhs == rhs,
-                Op::Ne => lhs != rhs,
-                Op::Le => lhs.as_i64() <= rhs.as_i64(),
-                Op::Ge => lhs.as_i64() >= rhs.as_i64(),
+        if !holds(contract, check, input, output, files) {
+            return Err(match &check.right {
+                Some(right) => format!("{} failed: {} {} {}", phase.name(), check.left.raw, check.op.symbol(), right.raw),
+                None => format!("{} failed: {} {}", phase.name(), check.op.symbol(), check.left.raw),
             });
-        if !passed {
-            return Err(format!(
-                "{} failed: {} {} {}",
-                phase.name(),
-                check.left.raw,
-                check.op.symbol(),
-                check.right.raw
-            ));
         }
     }
     Ok(())

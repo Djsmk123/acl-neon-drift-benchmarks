@@ -1,0 +1,11 @@
+# expect: bounds on output.n cannot all hold
+acl 0.2
+contract T v1.0 {
+  output n Int
+  allow write "x.txt"
+  infer t
+  budget attempts 1
+  budget calls 1
+  ensure output.n >= 5
+  ensure 3 >= output.n
+}

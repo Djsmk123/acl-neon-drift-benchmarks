@@ -1,4 +1,4 @@
-use super::{ast::Check, compile, digest, execute, ident, json, path_ok, Result, Value};
+use super::{ast::{Check, Lang}, compile, digest, execute, ident, json, path_ok, Result, Value};
 use sha2::{Digest, Sha256};
 
 #[cfg(test)]
@@ -9,7 +9,7 @@ mod tests {
     #[test]
     fn revision_keeps_the_good_write_and_rejects_the_missing_one() {
         let source =
-            generate(&parse(include_str!("../examples/author/spec.json")).unwrap()).unwrap();
+            generate(&parse(include_str!("../examples/author/spec.json")).unwrap(), Lang::V1).unwrap();
         let next = extend(&source, include_str!("../examples/author/rules.txt")).unwrap();
         let cases = parse(include_str!("../examples/author/cases.json")).unwrap();
         assert!(verify(&source, &next, &cases).is_ok());
@@ -24,7 +24,7 @@ mod tests {
     }
 }
 
-pub fn generate(spec: &Value) -> Result<String> {
+pub fn generate(spec: &Value, lang: Lang) -> Result<String> {
     let obj = spec.as_object().ok_or("expected specification object")?;
     if obj
         .keys()
@@ -36,7 +36,8 @@ pub fn generate(spec: &Value) -> Result<String> {
         .as_str()
         .filter(|name| ident(name))
         .ok_or("invalid contract name")?;
-    let mut source = format!("contract {name} v1.0 {{\n");
+    let mut source = if lang == Lang::V2 { "acl 0.2\n".to_owned() } else { String::new() };
+    source.push_str(&format!("contract {name} v1.0 {{\n"));
     for section in ["input", "output"] {
         for (key, ty) in spec[section].as_object().ok_or("expected field schema")? {
             let ty = ty
@@ -95,9 +96,12 @@ pub fn extend(old: &str, rules: &str) -> Result<String> {
 pub fn verify(old: &str, proposed: &str, suite: &Value) -> Result<Value> {
     let base = compile(old)?;
     let next = compile(proposed)?;
-    // Assertions are compared in their rendered (source-token) form.
-    let base_checks: Vec<_> = base.checks.iter().map(Check::tuple).collect();
-    let next_checks: Vec<_> = next.checks.iter().map(Check::tuple).collect();
+    // Assertions are compared in canonical form, so `a == b` and `b == a` are the same rule.
+    let base_checks: Vec<_> = base.checks.iter().map(Check::canonical).collect();
+    let next_checks: Vec<_> = next.checks.iter().map(Check::canonical).collect();
+    if base.lang != next.lang {
+        return Err("language version must be preserved; migrating to acl 0.2 needs a separately reviewed revision".into());
+    }
     if base.name != next.name
         || base.input != next.input
         || base.output != next.output
@@ -112,9 +116,11 @@ pub fn verify(old: &str, proposed: &str, suite: &Value) -> Result<Value> {
                 .into(),
         );
     }
-    let added: Vec<_> = next_checks
+    let added: Vec<_> = next
+        .checks
         .iter()
-        .filter(|check| !base_checks.contains(check))
+        .filter(|check| !base_checks.contains(&check.canonical()))
+        .map(Check::tuple)
         .collect();
     if added.is_empty() || added.iter().any(|check| check.0 == "require") {
         return Err("expected new postcondition or invariant".into());

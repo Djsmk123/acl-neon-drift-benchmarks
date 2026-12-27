@@ -1,0 +1,13 @@
+# expect: duplicate rule allow write
+acl 0.2
+contract T v1.0 {
+  input name String
+  output message String
+  allow write "out/a.txt"
+  allow write "out/b.txt"
+  infer t
+  budget attempts 1
+  budget calls 2
+  allow write "out/a.txt"
+  ensure output.message == input.name
+}

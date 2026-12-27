@@ -1,6 +1,6 @@
 # ACL proposal contracts: types and evaluation
 
-This describes the type system of proposal contracts (`contract Name vMAJOR.MINOR { … }`) as implemented. The gate dialect (`gate Name v1`, `contract Name 0.1`) has no expressions and is not covered here. Source: [src/ast.rs](../src/ast.rs), [src/check.rs](../src/check.rs) and [src/eval.rs](../src/eval.rs).
+This describes the type system of proposal contracts (`contract Name vMAJOR.MINOR { … }`): acl 0.1, the default, and acl 0.2, which a contract opts into. The gate dialect (`gate Name v1`, `contract Name 0.1`) has no expressions and is not covered here. Source: [src/ast.rs](../src/ast.rs), [src/check.rs](../src/check.rs) and [src/eval.rs](../src/eval.rs).
 
 ## Pipeline
 
@@ -41,19 +41,50 @@ The first proposal that passes everything is accepted. Otherwise each attempt is
 
 `==` and `!=` compare JSON values exactly. `<=` and `>=` compare as i64.
 
-## Known holes (fixed in acl 0.2)
+## Known holes in acl 0.1
 
-The checker currently accepts every contract below. Each is in [tests/accept](../tests/accept) with a `# hole:` comment.
+The 0.1 checker accepts every contract below. Each is in [tests/accept](../tests/accept) with a `# hole:` comment. Marked `acl 0.2`, each is rejected with the error shown, except the file invariant, which 0.2 makes satisfiable ([tests/corpus.rs](../tests/corpus.rs), `v1_holes_are_closed_under_v2`).
 
-| Contract | Effect |
+| Contract | Effect in 0.1 | acl 0.2 |
+|---|---|---|
+| `file["p"]` where no `allow` rule permits `p` | The check can never pass | `file["p"] can never be written` |
+| `invariant` over `file[...]` | Fails before the first write; the contract is unsatisfiable | Accepted: a missing file has a defined value |
+| `file["p"] != …` for an unwritten file | Fails instead of holding | Holds |
+| `ensure 1 == 1` as the only assertion | Meets the "at least one ensure" requirement vacuously | `vacuous assertion compares two literals` |
+| `ensure output.x == output.x` | Always true | `assertion compares output.x with itself` |
+| `allow` and `deny` on the same pattern | Every matching write is denied | `conflicting allow and deny` |
+| Duplicate rules | Not reported | `duplicate rule` |
+| `ensure modified_files >= N` with N above `budget calls` | Unsatisfiable | `bounds on modified_files cannot all hold` |
+
+## acl 0.2
+
+A contract opts in with `acl 0.2` as its first declaration. Without it, the 0.1 behaviour above applies byte for byte, so every existing contract, receipt and record is unchanged. `acl init SPEC --lang 0.2` generates a 0.2 contract.
+
+**Tokens.** String literals are JSON strings and may contain spaces and escapes: `ensure output.message != "hello world"`. An unterminated string is an error.
+
+**Optional file contents.** `file["p"]` has type `String?`. `==` and `!=` compare it with a `String` or another `String?`; `<=` and `>=` reject it. A file that has not been written is unequal to every string and equal to another unwritten file. So `file["p"] != "x"` holds when `p` was not written, and an invariant over a file can pass before the first write.
+
+**Presence.** `PHASE exists file["p"]` holds when `p` was written; `PHASE absent file["p"]` holds when it was not. Both are allowed in `invariant` and `ensure`. In `acl check` output they render as `[phase, "exists", operand, ""]`.
+
+**Soundness checks.** A 0.2 contract is rejected, with its line number, when:
+
+| Condition | Error |
 |---|---|
-| `file["p"]` where no `allow` rule permits `p` | The check can never pass |
-| `invariant` over `file[...]` | Fails before the first write; the contract is unsatisfiable |
-| `file["p"] != …` for an unwritten file | Fails instead of holding |
-| `ensure 1 == 1` as the only assertion | Meets the "at least one ensure" requirement vacuously |
-| `ensure output.x == output.x` | Always true |
-| `allow` and `deny` on the same pattern | Every matching write is denied |
-| Duplicate rules | Not reported |
-| `ensure modified_files >= N` with N above `budget calls` | Unsatisfiable |
+| A `file[...]` path is not allowed by any rule, or is denied | `file["p"] can never be written` |
+| Two rules have the same mode and pattern | `duplicate rule` |
+| An allow and a deny have the same pattern | `conflicting allow and deny` |
+| A deny covers an allow entirely | `allow "a" is removed entirely by deny "d"` |
+| A check compares two literals | `vacuous assertion compares two literals` |
+| A check compares a term with itself | `assertion compares X with itself` |
+| No `ensure` mentions an output, a file or `modified_files` | `no ensure constrains the proposal` |
+| Literal bounds on one Int term exclude each other, or `modified_files` must exceed `budget calls` | `bounds on X cannot all hold` |
+| An `invariant` requires `modified_files` above 0 | `fails before the first write` |
+| `exists` or `absent` on something other than a file | `exists needs a file[...] operand` |
 
-`acl validate-update` compares assertions by their source tokens, so `input.a == output.n` and `output.n == input.a` count as different assertions. Planned for acl 0.2: `file[...]` typed as an optional string with defined results when the file is missing, plus `exists`/`absent`; reachability and permission checks; rejection of vacuous and impossible assertions; JSON string literals that can contain spaces; and semantic normalization of assertions in update validation. Contracts without the `acl 0.2` marker keep the behaviour described here, so existing records continue to replay.
+**Warnings** appear in the `warnings` array of `acl check` and do not fail the check: an input or output no rule mentions, and a deny that overlaps no allow. Fields that only a later revision constrains are legitimate. The Pulse Warden v1 contract, marked 0.2, warns that `combo_passed`, `output_tokens`, `combo_total` and `token_budget` are never checked: the gap its v2 revision closes.
+
+**Bounds** are combined across all checks that compare an Int term with a literal (`==`, `<=`, `>=`, either side). They catch direct contradictions, not every unsatisfiable combination.
+
+## Update validation
+
+`acl validate-update` compares assertions in canonical form, for 0.1 and 0.2 alike: `a >= b` is `b <= a`, and the operands of `==` and `!=` are put in a fixed order. Reordering an assertion is therefore not read as removing it. The evidence's `added` list shows new assertions as written. A revision must keep the language version: moving a contract from 0.1 to 0.2 changes what its checks mean, so it needs a separately reviewed revision rather than an additive update.

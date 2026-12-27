@@ -51,11 +51,30 @@ impl RelPath {
     }
 }
 
+/// Language version. Source without an `acl 0.2` marker line is `V1` and keeps its original
+/// semantics, so existing records replay unchanged.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Lang {
+    V1,
+    V2,
+}
+
+impl Lang {
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::V1 => "0.1",
+            Self::V2 => "0.2",
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Ty {
     Str,
     Int,
     Bool,
+    /// `file[...]` in acl 0.2: a string, or missing when the file was not written.
+    OptStr,
 }
 
 impl Ty {
@@ -72,7 +91,12 @@ impl Ty {
             Self::Str => "String",
             Self::Int => "Int",
             Self::Bool => "Bool",
+            Self::OptStr => "String?",
         }
+    }
+    /// Types that `==` and `!=` may compare. In acl 0.2 a `String?` compares with a `String`.
+    pub fn comparable(self, other: Ty) -> bool {
+        self == other || matches!((self, other), (Ty::OptStr, Ty::Str) | (Ty::Str, Ty::OptStr))
     }
 }
 
@@ -157,6 +181,10 @@ pub enum Op {
     Ne,
     Le,
     Ge,
+    /// acl 0.2, unary: the file was written.
+    Exists,
+    /// acl 0.2, unary: the file was not written.
+    Absent,
 }
 
 impl Op {
@@ -175,6 +203,15 @@ impl Op {
             Self::Ne => "!=",
             Self::Le => "<=",
             Self::Ge => ">=",
+            Self::Exists => "exists",
+            Self::Absent => "absent",
+        }
+    }
+    pub fn unary(word: &str) -> Option<Self> {
+        match word {
+            "exists" => Some(Self::Exists),
+            "absent" => Some(Self::Absent),
+            _ => None,
         }
     }
     pub fn ordering(self) -> bool {
@@ -221,18 +258,32 @@ pub struct Check {
     pub phase: Phase,
     pub left: Operand,
     pub op: Op,
-    pub right: Operand,
+    /// `None` for the unary `exists` / `absent` checks.
+    pub right: Option<Operand>,
+    /// Source line, for diagnostics.
+    pub line: usize,
 }
 
 impl Check {
     /// The rendered `(phase, left, op, right)` form used in JSON output and revision comparison.
+    /// Unary checks render as `(phase, "exists" | "absent", operand, "")`, in source order.
     pub fn tuple(&self) -> (String, String, String, String) {
-        (
-            self.phase.name().to_owned(),
-            self.left.raw.clone(),
-            self.op.symbol().to_owned(),
-            self.right.raw.clone(),
-        )
+        let phase = self.phase.name().to_owned();
+        match &self.right {
+            Some(right) => (phase, self.left.raw.clone(), self.op.symbol().to_owned(), right.raw.clone()),
+            None => (phase, self.op.symbol().to_owned(), self.left.raw.clone(), String::new()),
+        }
+    }
+
+    /// A form that identifies equivalent assertions: `a >= b` becomes `b <= a`, and the
+    /// operands of `==` / `!=` are put in a fixed order. Used to compare revisions.
+    pub fn canonical(&self) -> (String, String, String, String) {
+        let (phase, left, op, right) = self.tuple();
+        match self.op {
+            Op::Ge => (phase, right, "<=".into(), left),
+            Op::Eq | Op::Ne if right < left => (phase, right, op, left),
+            _ => (phase, left, op, right),
+        }
     }
 }
 

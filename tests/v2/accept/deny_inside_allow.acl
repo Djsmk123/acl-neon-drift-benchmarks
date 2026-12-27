@@ -1,0 +1,10 @@
+acl 0.2
+contract T v1.0 {
+  output message String
+  allow write "lib/**"
+  deny write "lib/private/**"
+  infer t
+  budget attempts 1
+  budget calls 2
+  ensure file["lib/greeting.txt"] == output.message
+}

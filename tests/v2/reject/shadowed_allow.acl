@@ -1,0 +1,12 @@
+# expect: is removed entirely by deny "lib/**"
+acl 0.2
+contract T v1.0 {
+  output message String
+  allow write "lib/a.txt"
+  allow write "out/x.txt"
+  deny write "lib/**"
+  infer t
+  budget attempts 1
+  budget calls 1
+  ensure output.message == "hi"
+}

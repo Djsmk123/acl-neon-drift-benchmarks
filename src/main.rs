@@ -27,7 +27,10 @@ fn parse(data: &str) -> Result<Value> {
 fn cli(args: &[String]) -> Result<bool> {
     match args {
         [cmd, spec] if cmd == "init" => {
-            print!("{}", author::generate(&parse(&read(spec)?)?)?);
+            print!("{}", author::generate(&parse(&read(spec)?)?, ast::Lang::V1)?);
+        }
+        [cmd, spec, flag, version] if cmd == "init" && flag == "--lang" && version == "0.2" => {
+            print!("{}", author::generate(&parse(&read(spec)?)?, ast::Lang::V2)?);
         }
         [cmd, approved, change, cases] if cmd == "update" || cmd == "validate-update" => {
             let old = read(approved)?;

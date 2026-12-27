@@ -1,0 +1,12 @@
+acl 0.2
+contract T v1.0 {
+  input name String
+  output message String
+  allow write "out/a.txt"
+  allow write "out/b.txt"
+  infer t
+  budget attempts 1
+  budget calls 2
+  ensure file["out/a.txt"] != file["out/b.txt"]
+  ensure output.message == input.name
+}
